@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 
 const Wrapper: React.FC<PropsWithChildren> = ({ children }) => {
   return (
-    <div className="min-h-full bg-zinc-900 text-zinc-50">
+    <div className="min-h-full bg-zinc-900 text-zinc-50 pb-20">
       <header className="border-b border-zinc-800">
         <div className="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
           <h1 className="text-lg font-semibold">Album Tracker</h1>
