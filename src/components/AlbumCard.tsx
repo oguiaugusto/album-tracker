@@ -9,16 +9,16 @@ const AlbumCard: React.FC<Props> = ({ album }) => {
   return (
     <div className="w-full max-w-[220px] overflow-hidden rounded-xl bg-zinc-800/60 ring-1 ring-zinc-800 hover:bg-zinc-800/90 transition cursor-pointer">
       {album.cover ? (
-        <img src={album.cover} alt={`${album.name} Cover`} />
+        <img src={album.cover} alt={`${album.title} Cover`} />
       ) : (
         <div className="aspect-square bg-zinc-700" />
       )}
       <div className="p-3">
         <p
           className="text-sm font-semibold text-zinc-100 truncate"
-          title={album.name}
+          title={album.title}
         >
-          {album.name}
+          {album.title}
         </p>
         <p className="mt-auto pt-1 text-xs text-zinc-300 truncate">
           {album.artist}
