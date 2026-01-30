@@ -1,52 +1,101 @@
-import React from 'react';
+import type { Album } from '../interfaces/album';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchIcon } from 'lucide-react';
 import { AlbumCard } from '../components/AlbumCard';
-import type { Album } from '../interfaces/album';
-
-const mockAlbums: Album[] = [
-  {
-    name: 'Abbey Road (2019 Mix)',
-    artist: 'The Beatles',
-    cover:
-      'https://lastfm.freetls.fastly.net/i/u/300x300/63b409208d727e1b55207c6e71059c83.png',
-  },
-  {
-    name: 'Absolution',
-    artist: 'Muse',
-    cover:
-      'https://lastfm.freetls.fastly.net/i/u/300x300/32ec91c5d9ac38c57aeaabb3af3b7a83.png',
-  },
-  {
-    name: 'Is This It',
-    artist: 'The Strokes',
-    cover:
-      'https://lastfm.freetls.fastly.net/i/u/300x300/80f256e56b1043cdbb99da3ac4dd69a0.png',
-  },
-  {
-    name: 'Long Gone Before Daylight (Remastered)',
-    artist: 'The Cardigans',
-    cover:
-      'https://lastfm.freetls.fastly.net/i/u/300x300/e99d25de8e438e7dd694248a4656f5cf.png',
-  },
-];
+import { searchAlbums } from '../api/deezer';
+import { Loader } from '../components/Loader';
 
 const Search: React.FC = () => {
+  const [query, setQuery] = useState('');
+  const [lastQuery, setLastQuery] = useState<string | null>(null);
+
+  const [albums, setAlbums] = useState<Album[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const reqId = useRef(0);
+
+  const fetchData = useCallback(async () => {
+    const myId = ++reqId.current;
+    setLoading(true);
+
+    try {
+      const data = await searchAlbums(query);
+      if (myId !== reqId.current) return;
+
+      setAlbums(data);
+      setLastQuery(query);
+    } finally {
+      if (myId === reqId.current) setLoading(false);
+    }
+  }, [query]);
+
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+  };
+
+  const handleClick = async () => {
+    await fetchData();
+  };
+
+  const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      fetchData();
+    }
+  };
+
+  useEffect(() => {
+    const q = query.trim();
+
+    if (!q.length) {
+      setAlbums([]);
+      setLastQuery(null);
+      return;
+    }
+
+    if (q.length < 2 || q === lastQuery?.trim()) return;
+
+    const to = setTimeout(() => {
+      fetchData();
+    }, 800);
+
+    return () => clearTimeout(to);
+  }, [fetchData, lastQuery, query]);
+
   return (
     <div className="space-y-6">
       <div className="relative">
         <input
           className="w-full px-4 py-3 pr-12 text-zinc-100 border rounded-lg border-zinc-800 bg-zinc-950/40 focus:shadow-sm focus:shadow-zinc-800 outline-none"
           placeholder="Search any album or artist"
+          value={query}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
         />
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-300">
+        <button
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-300/90 hover:text-zinc-300 cursor-pointer"
+          onClick={handleClick}
+        >
           <SearchIcon />
+        </button>
+      </div>
+      {loading ? (
+        <div className="w-full flex justify-center my-10">
+          <Loader />
         </div>
-      </div>
-      <div className="grid gap-6 justify-items-center grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
-        {mockAlbums.map((x, i) => (
-          <AlbumCard key={`album-${i}`} album={x} />
-        ))}
-      </div>
+      ) : null}
+      {!loading && !albums.length && lastQuery !== null ? (
+        <div className="w-full flex justify-center my-10">
+          <p className="text-md text-zinc-200">No Results</p>
+        </div>
+      ) : null}
+      {!loading && albums.length ? (
+        <div className="grid gap-6 justify-items-center grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
+          {albums.map((x, i) => (
+            <AlbumCard key={`album-result-${i}`} album={x} />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 };
