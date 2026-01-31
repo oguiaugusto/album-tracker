@@ -19,7 +19,8 @@ const App: React.FC = () => {
           <Route path="/" element={<Navigate to="/search" replace />} />
           <Route path="/search" element={<Search />} />
           <Route path="/library" element={<Library />} />
-          <Route path="/album/:collectionId" element={<Album />} />
+          <Route path="/album/:id" element={<Album />} />
+          <Route path="/not-found" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Wrapper>
