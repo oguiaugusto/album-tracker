@@ -7,7 +7,7 @@ type Props = {
 
 const AlbumCard: React.FC<Props> = ({ album }) => {
   return (
-    <div className="w-full max-w-[220px] overflow-hidden rounded-xl bg-zinc-800/60 ring-1 ring-zinc-800 hover:bg-zinc-800/90 transition cursor-pointer">
+    <div className="w-full max-w-[220px] m-auto overflow-hidden rounded-xl bg-zinc-800/60 ring-1 ring-zinc-800 hover:bg-zinc-800/90 transition cursor-pointer">
       {album.cover ? (
         <img src={album.cover} alt={`${album.title} Cover`} />
       ) : (

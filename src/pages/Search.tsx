@@ -90,7 +90,7 @@ const Search: React.FC = () => {
         </div>
       ) : null}
       {!loading && albums.length ? (
-        <div className="grid gap-6 justify-items-center grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
+        <div className="grid gap-6 grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
           {albums.map((x) => (
             <AlbumCard key={`album-${x.id}`} album={x} />
           ))}
