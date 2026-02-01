@@ -14,3 +14,11 @@ export type AlbumDetails = Album & {
     artist: string;
   }[];
 };
+
+export type LibraryAlbum = {
+  albumId: number;
+  updatedAt: string;
+  albumRating?: number;
+  albumReview?: string;
+  trackRatings?: Record<number, number>;
+};

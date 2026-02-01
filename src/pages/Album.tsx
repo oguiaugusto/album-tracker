@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { findAlbum } from '../api/deezer';
 import { Loader } from '../components/Loader';
 import { RatingStars } from '../components/RatingStars';
+import { useLibrary } from '../hooks/useLibrary';
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -13,7 +14,9 @@ const Album: React.FC = () => {
   const [album, setAlbum] = useState<AlbumDetails | null>(null);
 
   const [albumRating, setAlbumRating] = useState(0);
-  const [trackRating, setTrackRating] = useState<Record<string, number>>({});
+  const [trackRating, setTrackRating] = useState<Record<number, number>>({});
+
+  const { getAlbumById, upsertAlbumReview, upsertTrackRating } = useLibrary();
 
   const fetchData = useCallback(async () => {
     if (!id) {
@@ -31,12 +34,19 @@ const Album: React.FC = () => {
     setAlbum(data);
     setTrackRating(Object.fromEntries(data.tracks.map((x) => [x.id, 0])));
 
+    const libAlbum = getAlbumById(data.id);
+    if (libAlbum) {
+      if (libAlbum.albumRating) setAlbumRating(libAlbum.albumRating);
+      if (libAlbum.trackRatings) setTrackRating(libAlbum.trackRatings);
+    }
+
     setLoading(false);
-  }, [id, navigate]);
+  }, [getAlbumById, id, navigate]);
 
   useEffect(() => {
     fetchData();
-  }, [fetchData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (loading || !album) {
     return (
@@ -75,7 +85,10 @@ const Album: React.FC = () => {
               <div>
                 <RatingStars
                   value={albumRating}
-                  onChange={(x) => setAlbumRating(x)}
+                  onChange={(x) => {
+                    setAlbumRating(x);
+                    upsertAlbumReview(album, x);
+                  }}
                 />
               </div>
             </div>
@@ -103,9 +116,10 @@ const Album: React.FC = () => {
                   <RatingStars
                     value={trackRating[x.id]}
                     size={20}
-                    onChange={(val) =>
-                      setTrackRating((p) => ({ ...p, [x.id]: val }))
-                    }
+                    onChange={(val) => {
+                      setTrackRating((p) => ({ ...p, [x.id]: val }));
+                      upsertTrackRating(album, x.id, val);
+                    }}
                   />
                 </div>
               </div>
