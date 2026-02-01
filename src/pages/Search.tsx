@@ -4,8 +4,11 @@ import { SearchIcon } from 'lucide-react';
 import { AlbumCard } from '../components/AlbumCard';
 import { searchAlbums } from '../api/deezer';
 import { Loader } from '../components/Loader';
+import { useSearchParams } from 'react-router-dom';
 
 const Search: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [query, setQuery] = useState('');
   const [lastQuery, setLastQuery] = useState<string | null>(null);
 
@@ -14,21 +17,26 @@ const Search: React.FC = () => {
 
   const reqId = useRef(0);
 
-  const fetchData = useCallback(async () => {
-    const myId = ++reqId.current;
-    setLoading(true);
+  const fetchData = useCallback(
+    async (value?: string) => {
+      const q = value ?? query;
 
-    try {
-      const data = await searchAlbums(query);
-      if (myId !== reqId.current) return;
+      const myId = ++reqId.current;
+      setLoading(true);
 
-      setAlbums(data);
-      setLastQuery(query);
-    } finally {
-      if (myId === reqId.current) setLoading(false);
-    }
-  }, [query]);
+      try {
+        const data = await searchAlbums(q);
+        if (myId !== reqId.current) return;
 
+        setAlbums(data);
+        setLastQuery(q);
+        setSearchParams({ q: q });
+      } finally {
+        if (myId === reqId.current) setLoading(false);
+      }
+    },
+    [query, setSearchParams],
+  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
@@ -43,6 +51,15 @@ const Search: React.FC = () => {
       fetchData();
     }
   };
+
+  useEffect(() => {
+    if (searchParams.get('q')?.trim()) {
+      fetchData(searchParams.get('q')?.trim());
+      setQuery(searchParams.get('q')?.trim() || '');
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const q = query.trim();
