@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { findAlbum } from '../api/deezer';
 import { Loader } from '../components/Loader';
+import { RatingStars } from '../components/RatingStars';
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -10,6 +11,9 @@ const Album: React.FC = () => {
 
   const [loading, setLoading] = useState(true);
   const [album, setAlbum] = useState<AlbumDetails | null>(null);
+
+  const [albumRating, setAlbumRating] = useState(0);
+  const [trackRating, setTrackRating] = useState<Record<string, number>>({});
 
   const fetchData = useCallback(async () => {
     if (!id) {
@@ -25,6 +29,8 @@ const Album: React.FC = () => {
     }
 
     setAlbum(data);
+    setTrackRating(Object.fromEntries(data.tracks.map((x) => [x.id, 0])));
+
     setLoading(false);
   }, [id, navigate]);
 
@@ -66,7 +72,12 @@ const Album: React.FC = () => {
               <button className="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-zinc-100 hover:bg-zinc-700">
                 Write review
               </button>
-              <div className="text-sm text-zinc-300">★★★★☆</div>
+              <div>
+                <RatingStars
+                  value={albumRating}
+                  onChange={(x) => setAlbumRating(x)}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -89,8 +100,13 @@ const Album: React.FC = () => {
                   </div>
                 </div>
                 <div className="shrink-0 text-xs text-zinc-400">
-                  {/* To implement */}
-                  Stars
+                  <RatingStars
+                    value={trackRating[x.id]}
+                    size={20}
+                    onChange={(val) =>
+                      setTrackRating((p) => ({ ...p, [x.id]: val }))
+                    }
+                  />
                 </div>
               </div>
             ))}
