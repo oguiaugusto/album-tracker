@@ -5,6 +5,7 @@ import { findAlbum } from '../api/deezer';
 import { Loader } from '../components/Loader';
 import { RatingStars } from '../components/RatingStars';
 import { useLibrary } from '../hooks/useLibrary';
+import { ReviewDialog } from '../components/ReviewDialog';
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -13,6 +14,7 @@ const Album: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [album, setAlbum] = useState<AlbumDetails | null>(null);
 
+  const [albumReview, setAlbumReview] = useState('');
   const [albumRating, setAlbumRating] = useState(0);
   const [trackRating, setTrackRating] = useState<Record<number, number>>({});
 
@@ -36,6 +38,7 @@ const Album: React.FC = () => {
 
     const libAlbum = getAlbumById(data.id);
     if (libAlbum) {
+      if (libAlbum.albumReview) setAlbumReview(libAlbum.albumReview);
       if (libAlbum.albumRating) setAlbumRating(libAlbum.albumRating);
       if (libAlbum.trackRatings) setTrackRating(libAlbum.trackRatings);
     }
@@ -79,15 +82,16 @@ const Album: React.FC = () => {
               {album.artist}
             </p>
             <div className="mt-4 w-full flex items-center justify-center lg:justify-start gap-2">
-              <button className="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-zinc-100 hover:bg-zinc-700">
-                Write review
-              </button>
+              <ReviewDialog
+                value={albumReview}
+                onSave={(x) => upsertAlbumReview(album, albumRating, x)}
+              />
               <div>
                 <RatingStars
                   value={albumRating}
                   onChange={(x) => {
                     setAlbumRating(x);
-                    upsertAlbumReview(album, x);
+                    upsertAlbumReview(album, x, albumReview);
                   }}
                 />
               </div>
