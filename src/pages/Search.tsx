@@ -5,6 +5,7 @@ import { AlbumCard } from '../components/AlbumCard';
 import { searchAlbums } from '../api/deezer';
 import { Loader } from '../components/Loader';
 import { useSearchParams } from 'react-router-dom';
+import { Input } from '../components/Input';
 
 const Search: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,20 +39,6 @@ const Search: React.FC = () => {
     [query, setSearchParams],
   );
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  };
-
-  const handleClick = async () => {
-    await fetchData();
-  };
-
-  const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      fetchData();
-    }
-  };
-
   useEffect(() => {
     if (searchParams.get('q')?.trim()) {
       fetchData(searchParams.get('q')?.trim());
@@ -81,21 +68,16 @@ const Search: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="relative">
-        <input
-          className="w-full px-4 py-3 pr-12 text-zinc-100 border rounded-lg border-zinc-800 bg-zinc-950/40 focus:shadow-sm focus:shadow-zinc-800 outline-none"
-          placeholder="Search any album or artist"
-          value={query}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-        />
-        <button
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-300/90 hover:text-zinc-300 cursor-pointer"
-          onClick={handleClick}
-        >
-          <SearchIcon />
-        </button>
-      </div>
+      <Input
+        placeholder="Search any album or artist"
+        name="query"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && query.trim().length) fetchData();
+        }}
+        leftElement={<SearchIcon />}
+      />
       {loading ? (
         <div className="w-full flex justify-center my-10">
           <Loader />
