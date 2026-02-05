@@ -59,6 +59,7 @@ const ReviewDialog: React.FC<Props> = ({ value, onSave }) => {
             placeholder="Write your review"
             onChange={(e) => setDraft(e.target.value)}
             value={draft}
+            autoFocus
           />
         ) : (
           <p className="text-md text-zinc-200 w-full my-4 whitespace-pre-wrap">
