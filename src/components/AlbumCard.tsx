@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
 
 type Props = {
   album: Album;
+  addRow?: React.ReactNode;
 };
 
-const AlbumCard: React.FC<Props> = ({ album }) => {
+const AlbumCard: React.FC<Props> = ({ album, addRow = null }) => {
   return (
     <Link to={`/album/${album.id}`}>
       <div className="w-full max-w-[220px] m-auto overflow-hidden rounded-xl bg-zinc-800/60 ring-1 ring-zinc-800 hover:bg-zinc-800/90 transition cursor-pointer">
@@ -25,6 +26,7 @@ const AlbumCard: React.FC<Props> = ({ album }) => {
           <p className="mt-auto pt-1 text-xs text-zinc-300 truncate">
             {album.artist}
           </p>
+          {addRow}
         </div>
       </div>
     </Link>

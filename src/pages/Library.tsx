@@ -3,10 +3,14 @@ import {
   ArrowUpDownIcon,
   LayoutGridIcon,
   MenuIcon,
+  MessageSquareIcon,
   SearchIcon,
+  StarIcon,
 } from 'lucide-react';
 import { Loader } from '../components/Loader';
 import { Input } from '../components/Input';
+import { useLibrary } from '../hooks/useLibrary';
+import { AlbumCard } from '../components/AlbumCard';
 
 const SORT_FIELDS = {
   artist: 'Artist',
@@ -18,6 +22,8 @@ const SORT_FIELDS = {
 };
 
 const Library: React.FC = () => {
+  const { items: albums } = useLibrary();
+
   const [loading, setLoading] = useState(false);
 
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -46,6 +52,49 @@ const Library: React.FC = () => {
     if (addClass) classStr += ` ${addClass}`;
 
     return classStr;
+  };
+
+  const renderAlbumGrid = () => {
+    if (loading || !albums.length) return null;
+
+    return (
+      <div className="grid gap-6 grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
+        {albums.map((x) => (
+          <AlbumCard
+            key={`album-${x.id}`}
+            album={x}
+            addRow={
+              <div className="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <div className="flex min-w-0 flex-1 items-center gap-1">
+                  <span className="shrink-0 truncate">
+                    {x.releaseYear ?? '—'}
+                  </span>
+                  <span className="shrink-0 text-[7px]">•</span>
+                  <span className="min-w-0 truncate">{x.genre}</span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="flex items-center gap-1">
+                    <StarIcon
+                      size={12}
+                      className="text-yellow-600 fill-yellow-600 mt-[-2.5px]"
+                    />
+                    <span className="tabular-nums">
+                      {x.albumRating ? (x.albumRating / 2).toFixed(1) : '—'}
+                    </span>
+                  </span>
+                  {x.albumReview?.trim() ? (
+                    <MessageSquareIcon
+                      size={12}
+                      className="text-zinc-500 fill-zinc-500"
+                    />
+                  ) : null}
+                </div>
+              </div>
+            }
+          />
+        ))}
+      </div>
+    );
   };
 
   return (
@@ -135,6 +184,7 @@ const Library: React.FC = () => {
           />
         </div>
       </div>
+      {renderAlbumGrid()}
       {loading ? (
         <div className="w-full flex justify-center my-10">
           <Loader />
