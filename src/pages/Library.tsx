@@ -11,6 +11,7 @@ import { Loader } from '../components/Loader';
 import { Input } from '../components/Input';
 import { useLibrary } from '../hooks/useLibrary';
 import { AlbumCard } from '../components/AlbumCard';
+import { AlbumItem } from '../components/AlbumItem';
 
 const SORT_FIELDS = {
   artist: 'Artist',
@@ -92,6 +93,18 @@ const Library: React.FC = () => {
               </div>
             }
           />
+        ))}
+      </div>
+    );
+  };
+
+  const renderAlbumList = () => {
+    if (loading || !albums.length) return null;
+
+    return (
+      <div className="flex flex-col">
+        {albums.map((x) => (
+          <AlbumItem key={`album-${x.id}`} album={x} />
         ))}
       </div>
     );
@@ -184,7 +197,7 @@ const Library: React.FC = () => {
           />
         </div>
       </div>
-      {renderAlbumGrid()}
+      {viewMode === 'grid' ? renderAlbumGrid() : renderAlbumList()}
       {loading ? (
         <div className="w-full flex justify-center my-10">
           <Loader />
