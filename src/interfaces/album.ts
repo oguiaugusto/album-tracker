@@ -15,8 +15,9 @@ export type AlbumDetails = Album & {
   }[];
 };
 
-export type LibraryAlbum = {
-  albumId: number;
+export type LibraryAlbum = Album & {
+  releaseYear: number;
+  genre: string;
   updatedAt: string;
   albumRating?: number;
   albumReview?: string;

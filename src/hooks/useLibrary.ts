@@ -29,16 +29,27 @@ function useLibrary() {
     persist(items);
   }, [items, persist]);
 
+  const getAlbumBase = (
+    album: AlbumDetails,
+  ): Omit<LibraryAlbum, 'albumRating' | 'albumReview' | 'trackRatings'> => {
+    return {
+      id: album.id,
+      artist: album.artist,
+      title: album.title,
+      cover: album.cover,
+      releaseYear: album.releaseYear,
+      genre: album.genre,
+      updatedAt: new Date().toISOString(),
+    };
+  };
+
   const upsertAlbumReview = useCallback(
     (album: AlbumDetails, rating?: number, review?: string) => {
       setItems((p) => {
         const now = new Date().toISOString();
         const existing = p[album.id];
 
-        const base = existing ?? {
-          albumId: album.id,
-          updatedAt: now,
-        };
+        const base = existing ?? getAlbumBase(album);
 
         return {
           ...p,
@@ -60,10 +71,7 @@ function useLibrary() {
         const now = new Date().toISOString();
         const existing = p[album.id];
 
-        const base = existing ?? {
-          albumId: album.id,
-          updatedAt: now,
-        };
+        const base = existing ?? getAlbumBase(album);
 
         return {
           ...p,
