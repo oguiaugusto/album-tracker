@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowUpDownIcon,
   LayoutGridIcon,
@@ -12,6 +12,10 @@ import { Input } from '../components/Input';
 import { useLibrary } from '../hooks/useLibrary';
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumItem } from '../components/AlbumItem';
+import { useSearchParams } from 'react-router-dom';
+
+type SortField = keyof typeof SORT_FIELDS;
+type ViewMode = 'grid' | 'list';
 
 const SORT_FIELDS = {
   artist: 'Artist',
@@ -23,16 +27,66 @@ const SORT_FIELDS = {
 };
 
 const Library: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const getInitialParam = (
+    key: string,
+    defaultValue: string,
+    enforce?: string[],
+  ) => {
+    const value = searchParams.get(key) ?? defaultValue;
+
+    if (enforce) {
+      return enforce.includes(value) ? defaultValue : value;
+    }
+
+    return value;
+  };
+
   const { items: albums } = useLibrary();
 
   const [loading, setLoading] = useState(false);
 
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [sortField, setSortField] =
-    useState<keyof typeof SORT_FIELDS>('artist');
-  const [reverse, setReverse] = useState(false);
+  const [query, setQuery] = useState(getInitialParam('q', ''));
+  const [sortField, setSortField] = useState(
+    getInitialParam(
+      'sortBy',
+      'artist',
+      Object.values(SORT_FIELDS),
+    ) as SortField,
+  );
+  const [reverse, setReverse] = useState(
+    getInitialParam('order', 'asc') === 'desc',
+  );
+  const [viewMode, setViewMode] = useState(
+    getInitialParam('view', 'grid') as ViewMode,
+  );
 
-  const [query, setQuery] = useState('');
+  const syncParams = () => {
+    const next = new URLSearchParams();
+
+    if (query.trim()) next.set('q', query.trim());
+    next.set('sortBy', String(sortField) || 'artist');
+    next.set('order', reverse ? 'desc' : 'asc');
+    next.set('view', viewMode);
+
+    setSearchParams(next, { replace: true });
+  };
+
+  useEffect(() => {
+    syncParams();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reverse, sortField, viewMode]);
+
+  useEffect(() => {
+    const to = setTimeout(() => {
+      syncParams();
+    }, 400);
+
+    return () => clearTimeout(to);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   const viewClasses: [string, string] = [
     'bg-zinc-800 focus:shadow-sm focus:shadow-zinc-800 outline-none',

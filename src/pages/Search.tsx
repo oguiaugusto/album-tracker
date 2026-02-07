@@ -21,6 +21,7 @@ const Search: React.FC = () => {
   const fetchData = useCallback(
     async (value?: string) => {
       const q = value ?? query;
+      setSearchParams({ q: q }, { replace: true });
 
       const myId = ++reqId.current;
       setLoading(true);
@@ -31,7 +32,6 @@ const Search: React.FC = () => {
 
         setAlbums(data);
         setLastQuery(q);
-        setSearchParams({ q: q });
       } finally {
         if (myId === reqId.current) setLoading(false);
       }
@@ -61,7 +61,7 @@ const Search: React.FC = () => {
 
     const to = setTimeout(() => {
       fetchData();
-    }, 800);
+    }, 400);
 
     return () => clearTimeout(to);
   }, [fetchData, lastQuery, query]);
