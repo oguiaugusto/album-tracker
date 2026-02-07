@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpDownIcon,
   LayoutGridIcon,
@@ -13,11 +13,12 @@ import { useLibrary } from '../hooks/useLibrary';
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumItem } from '../components/AlbumItem';
 import { useSearchParams } from 'react-router-dom';
+import type { LibraryAlbum } from '../interfaces/album';
 
 type SortField = keyof typeof SORT_FIELDS;
 type ViewMode = 'grid' | 'list';
 
-const SORT_FIELDS = {
+const SORT_FIELDS: Partial<Record<keyof LibraryAlbum, string>> = {
   artist: 'Artist',
   title: 'Title',
   genre: 'Genre',
@@ -43,12 +44,13 @@ const Library: React.FC = () => {
     return value;
   };
 
-  const { items: albums } = useLibrary();
+  const { items, getFilteredLibrary } = useLibrary();
+  const [albums, setAlbums] = useState<LibraryAlbum[]>(items);
 
   const [loading, setLoading] = useState(false);
 
   const [query, setQuery] = useState(getInitialParam('q', ''));
-  const [sortField, setSortField] = useState(
+  const [sortBy, setSortBy] = useState(
     getInitialParam(
       'sortBy',
       'artist',
@@ -62,21 +64,38 @@ const Library: React.FC = () => {
     getInitialParam('view', 'grid') as ViewMode,
   );
 
-  const syncParams = () => {
+  const reqId = useRef(0);
+
+  const fetchData = useCallback(() => {
+    setLoading(true);
+    const myId = ++reqId.current;
+
+    try {
+      const data = getFilteredLibrary({ query, sortBy, reverse });
+
+      if (myId !== reqId.current) return;
+      setAlbums(data);
+    } finally {
+      if (myId === reqId.current) setLoading(false);
+    }
+  }, [getFilteredLibrary, query, reverse, sortBy]);
+
+  const syncParams = async () => {
     const next = new URLSearchParams();
 
     if (query.trim()) next.set('q', query.trim());
-    next.set('sortBy', String(sortField) || 'artist');
+    next.set('sortBy', String(sortBy) || 'artist');
     next.set('order', reverse ? 'desc' : 'asc');
     next.set('view', viewMode);
 
     setSearchParams(next, { replace: true });
+    await fetchData();
   };
 
   useEffect(() => {
     syncParams();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reverse, sortField, viewMode]);
+  }, [reverse, sortBy, viewMode]);
 
   useEffect(() => {
     const to = setTimeout(() => {
@@ -211,9 +230,9 @@ const Library: React.FC = () => {
         <div className="flex items-center grow gap-2">
           <select
             className="w-full px-4 py-3 text-zinc-100 border-r-16 border-transparent rounded-lg outline outline-zinc-800 bg-zinc-950/40 focus:shadow-sm focus:shadow-zinc-800"
-            value={sortField}
+            value={sortBy}
             onChange={(e) =>
-              setSortField(e.target.value as keyof typeof SORT_FIELDS)
+              setSortBy(e.target.value as keyof typeof SORT_FIELDS)
             }
           >
             <option value="" disabled className="bg-zinc-800">

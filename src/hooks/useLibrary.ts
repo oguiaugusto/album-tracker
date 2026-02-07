@@ -1,5 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AlbumDetails, LibraryAlbum } from '../interfaces/album';
+import { sortObjArray } from '../helpers/sortObjArray';
+
+type SearchFilters = {
+  query: string;
+  sortBy: keyof LibraryAlbum;
+  reverse: boolean;
+};
+
+const SEARCHABLE_FIELDS: (keyof LibraryAlbum)[] = [
+  'artist',
+  'title',
+  'genre',
+  'releaseYear',
+];
 
 const STORAGE_KEY = 'library';
 const SAVE_DEBOUNCE = 600;
@@ -78,7 +92,7 @@ function useLibrary() {
           [album.id]: {
             ...base,
             trackRatings: {
-              ...(existing.trackRatings ?? {}),
+              ...(existing?.trackRatings ?? {}),
               [trackId]: rating,
             },
             updatedAt: now,
@@ -89,11 +103,35 @@ function useLibrary() {
     [],
   );
 
+  const getFilteredLibrary = (opt: SearchFilters) => {
+    let filteredItems: LibraryAlbum[];
+
+    if (!opt.query.trim()) {
+      filteredItems = Object.values(items);
+    }
+
+    const q = opt.query.toLowerCase();
+
+    filteredItems = Object.values(items).filter((x) =>
+      SEARCHABLE_FIELDS.some((y) =>
+        String(x[y] ?? '')
+          .toLowerCase()
+          .includes(q),
+      ),
+    );
+
+    filteredItems = sortObjArray(filteredItems, opt.sortBy);
+    if (opt.reverse) filteredItems.reverse();
+
+    return filteredItems;
+  };
+
   return {
     items: Object.values(items),
     getAlbumById: (id: number) => items[id],
     upsertAlbumReview,
     upsertTrackRating,
+    getFilteredLibrary,
   };
 }
 
