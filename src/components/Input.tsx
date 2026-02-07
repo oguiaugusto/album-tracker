@@ -20,6 +20,7 @@ const Input: React.FC<Props> = (p) => {
     <div className="relative">
       <input
         className="w-full px-4 py-3 pr-12 text-zinc-100 border rounded-lg border-zinc-800 bg-zinc-950/40 focus:shadow-sm focus:shadow-zinc-800 outline-none"
+        aria-autocomplete="none"
         placeholder={p.placeholder}
         name={p.name}
         value={p.value}
