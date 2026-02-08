@@ -1,6 +1,7 @@
 export type Album = {
   id: number;
   artist: string;
+  contributors?: string[];
   title: string;
   cover: string;
 };

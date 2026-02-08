@@ -10,6 +10,10 @@ type DeezerAlbumResponse = {
     id: number;
     name: string;
   };
+  contributors: {
+    id: number;
+    name: string;
+  }[];
   genres: {
     data: { id: number; name: string }[];
   };
@@ -64,6 +68,7 @@ async function findAlbum(id: string): Promise<AlbumDetails | null> {
       id: data.id,
       title: data.title,
       artist: data.artist.name,
+      contributors: data?.contributors?.map((x) => x.name),
       cover: data.cover_big,
       releaseYear: new Date(data.release_date).getFullYear(),
       genre: data.genres.data[0]?.name ?? 'Unknown',

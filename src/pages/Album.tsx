@@ -62,6 +62,10 @@ const Album: React.FC = () => {
     );
   }
 
+  const displayArtist =
+    album.contributors?.length && album.contributors.includes(album.artist)
+      ? album.contributors.join(' • ')
+      : album.artist;
   const displayYear = album.originalYear ?? album.releaseYear;
 
   return (
@@ -84,7 +88,7 @@ const Album: React.FC = () => {
               {album.title}
             </p>
             <p className="mt-1 text-sm text-zinc-400 text-center lg:text-left">
-              {album.artist}
+              {displayArtist}
             </p>
             <div className="mt-4 w-full flex items-center justify-center lg:justify-start gap-2">
               <ReviewDialog
