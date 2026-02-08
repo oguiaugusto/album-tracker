@@ -22,7 +22,7 @@ const SORT_FIELDS: Partial<Record<keyof LibraryAlbum, string>> = {
   artist: 'Artist',
   title: 'Title',
   genre: 'Genre',
-  releaseYear: 'Year',
+  releaseYear: 'Release Year',
   albumRating: 'Album Rating',
   updatedAt: 'Last Rated',
 };
@@ -141,7 +141,7 @@ const Library: React.FC = () => {
               <div className="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
                 <div className="flex min-w-0 flex-1 items-center gap-1">
                   <span className="shrink-0 truncate">
-                    {x.releaseYear ?? '—'}
+                    {x.originalYear ?? x.releaseYear ?? '—'}
                   </span>
                   <span className="shrink-0 text-[7px]">•</span>
                   <span className="min-w-0 truncate">{x.genre}</span>

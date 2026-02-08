@@ -7,6 +7,7 @@ export type Album = {
 
 export type AlbumDetails = Album & {
   releaseYear: number;
+  originalYear?: number;
   genre: string;
   tracks: {
     id: number;
@@ -17,6 +18,7 @@ export type AlbumDetails = Album & {
 
 export type LibraryAlbum = Album & {
   releaseYear: number;
+  originalYear?: number;
   genre: string;
   updatedAt: string;
   albumRating?: number;

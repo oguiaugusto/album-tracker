@@ -52,6 +52,7 @@ function useLibrary() {
       title: album.title,
       cover: album.cover,
       releaseYear: album.releaseYear,
+      originalYear: album.originalYear,
       genre: album.genre,
       updatedAt: new Date().toISOString(),
     };
@@ -104,26 +105,33 @@ function useLibrary() {
   );
 
   const getFilteredLibrary = (opt: SearchFilters) => {
-    let filteredItems: LibraryAlbum[];
+    const all = Object.values(items);
+    const q = opt.query.trim().toLowerCase();
 
-    if (!opt.query.trim()) {
-      filteredItems = Object.values(items);
-    }
+    const filtered = q
+      ? Object.values(items).filter((x) =>
+          SEARCHABLE_FIELDS.some((y) =>
+            String(x[y] ?? '')
+              .toLowerCase()
+              .includes(q),
+          ),
+        )
+      : all;
 
-    const q = opt.query.toLowerCase();
+    const sorted =
+      opt.sortBy === 'releaseYear'
+        ? [...filtered].sort((a, b) => {
+            const ya =
+              a.originalYear ?? a.releaseYear ?? Number.POSITIVE_INFINITY;
+            const yb =
+              b.originalYear ?? b.releaseYear ?? Number.POSITIVE_INFINITY;
+            return ya - yb;
+          })
+        : sortObjArray(filtered, opt.sortBy);
 
-    filteredItems = Object.values(items).filter((x) =>
-      SEARCHABLE_FIELDS.some((y) =>
-        String(x[y] ?? '')
-          .toLowerCase()
-          .includes(q),
-      ),
-    );
+    if (opt.reverse) sorted.reverse();
 
-    filteredItems = sortObjArray(filteredItems, opt.sortBy);
-    if (opt.reverse) filteredItems.reverse();
-
-    return filteredItems;
+    return sorted;
   };
 
   return {

@@ -6,6 +6,7 @@ import { Loader } from '../components/Loader';
 import { RatingStars } from '../components/RatingStars';
 import { useLibrary } from '../hooks/useLibrary';
 import { ReviewDialog } from '../components/ReviewDialog';
+import { findOriginalYear } from '../api/musicbrainz';
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -33,7 +34,9 @@ const Album: React.FC = () => {
       return;
     }
 
-    setAlbum(data);
+    const originalYear = await findOriginalYear(data.artist, data.title);
+
+    setAlbum({ ...data, originalYear: originalYear ?? undefined });
     setTrackRating(Object.fromEntries(data.tracks.map((x) => [x.id, 0])));
 
     const libAlbum = getAlbumById(data.id);
@@ -59,6 +62,8 @@ const Album: React.FC = () => {
     );
   }
 
+  const displayYear = album.originalYear ?? album.releaseYear;
+
   return (
     <div className="py-6">
       <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
@@ -73,7 +78,7 @@ const Album: React.FC = () => {
               />
             </div>
             <p className="mt-3 text-xs text-zinc-500 text-center lg:text-left">
-              {album.genre} • {album.releaseYear}
+              {album.genre} • {displayYear}
             </p>
             <p className="mt-2 text-xl font-bold text-zinc-100 text-center lg:text-left line-clamp-2">
               {album.title}

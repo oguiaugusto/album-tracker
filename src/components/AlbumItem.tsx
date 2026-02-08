@@ -8,6 +8,8 @@ type Props = {
 };
 
 const AlbumItem: React.FC<Props> = ({ album }) => {
+  const displayYear = album.originalYear ?? album.releaseYear;
+
   return (
     <Link to={`/album/${album.id}`}>
       <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-800/60 transition">
@@ -31,7 +33,7 @@ const AlbumItem: React.FC<Props> = ({ album }) => {
           <p className="text-xs text-zinc-400 truncate">{album.artist}</p>
           <div className="mt-0.5 flex items-center gap-1 text-[11px] text-zinc-400">
             <span className="shrink-0 tabular-nums">
-              {album.releaseYear ?? '—'}
+              {displayYear ?? '—'}
             </span>
             <span className="text-[7px]">•</span>
             <span className="truncate">{album.genre}</span>
