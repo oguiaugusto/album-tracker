@@ -1,0 +1,51 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import { StatusCodes } from 'http-status-codes';
+
+class App {
+  private app = express();
+
+  constructor() {
+    this.config();
+    this.routes();
+  }
+
+  private config() {
+    const accessControl: express.RequestHandler = (_req, res, next) => {
+      res.header('Access-Control-Allow-Origin', '*');
+      res.header('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS,PUT,PATCH');
+      res.header('Access-Control-Allow-Headers', '*');
+      next();
+    };
+
+    this.app.use(accessControl);
+    this.app.use(cors());
+    this.app.use(express.json({ limit: '6mb' }));
+  }
+
+  private routes() {
+    this.app.get('/', (_, res) => {
+      res.status(StatusCodes.OK).json({ message: 'Online!' });
+    });
+  }
+
+  public start(PORT: string | number) {
+    const envVars = [];
+
+    const invalidEnvVars = envVars.some((str) => {
+      const envVar = process.env[str];
+      return !envVar || envVar.length === 0;
+    });
+
+    if (invalidEnvVars) {
+      throw new Error('Environment variables not properly configured');
+    }
+
+    return this.app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  }
+}
+
+export default App;
