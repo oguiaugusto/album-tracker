@@ -1,12 +1,21 @@
 import 'dotenv/config';
+import { StatusCodes } from 'http-status-codes';
 import express from 'express';
 import cors from 'cors';
 import ErrorMiddleware from '../shared/middlewares/error';
+import LibraryController from '../modules/Library/LibraryController';
+import TempUserMiddleware from '../shared/middlewares/tempUser';
+
+type Controllers = {
+  library: LibraryController;
+};
 
 class App {
   private app = express();
 
-  constructor() {
+  constructor(private controllers: Controllers) {
+    this.controllers = controllers;
+
     this.config();
     this.routes();
     this.app.use(ErrorMiddleware.handle);
@@ -29,6 +38,12 @@ class App {
     this.app.get('/', (_, res) => {
       res.status(StatusCodes.OK).json({ message: 'Online!' });
     });
+
+    this.app.use(
+      '/library',
+      TempUserMiddleware.handle,
+      this.controllers.library.router(),
+    );
   }
 
   public start(PORT: string | number) {
