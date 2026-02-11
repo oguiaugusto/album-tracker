@@ -47,7 +47,7 @@ class AlbumController {
       cover: x.cover_big,
     }));
 
-    res.status(StatusCodes.OK).json({ data: items });
+    res.status(StatusCodes.OK).json(items);
   };
 
   private details = async (req: Request, res: Response) => {

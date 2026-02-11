@@ -1,12 +1,11 @@
 import type { AlbumDetails } from '../interfaces/album';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { findAlbum } from '../api/deezer';
+import { findAlbum } from '../api/album';
 import { Loader } from '../components/Loader';
 import { RatingStars } from '../components/RatingStars';
 import { useLibrary } from '../hooks/useLibrary';
 import { ReviewDialog } from '../components/ReviewDialog';
-import { findOriginalYear } from '../api/musicbrainz';
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -34,9 +33,7 @@ const Album: React.FC = () => {
       return;
     }
 
-    const originalYear = await findOriginalYear(data.artist, data.title);
-
-    setAlbum({ ...data, originalYear: originalYear ?? undefined });
+    setAlbum({ ...data });
     setTrackRating(Object.fromEntries(data.tracks.map((x) => [x.id, 0])));
 
     const libAlbum = getAlbumById(data.id);

@@ -2,7 +2,7 @@ import type { Album } from '../interfaces/album';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchIcon } from 'lucide-react';
 import { AlbumCard } from '../components/AlbumCard';
-import { searchAlbums } from '../api/deezer';
+import { searchAlbums } from '../api/album';
 import { Loader } from '../components/Loader';
 import { useSearchParams } from 'react-router-dom';
 import { Input } from '../components/Input';
