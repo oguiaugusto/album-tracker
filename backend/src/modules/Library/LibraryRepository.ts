@@ -3,12 +3,12 @@ import { TransactionClient } from '../../../generated/prisma/internal/prismaName
 import { LibraryDTO } from './types';
 
 class LibraryRepository {
-  constructor(private client: PrismaClient) {
-    this.client = client;
+  constructor(private prisma: PrismaClient) {
+    this.prisma = prisma;
   }
 
   public async upsert(data: LibraryDTO, trx?: TransactionClient) {
-    const instance = trx ?? this.client;
+    const instance = trx ?? this.prisma;
 
     return instance.library.upsert({
       where: { libraryId: { userId: data.userId, albumId: data.albumId } },
@@ -18,6 +18,12 @@ class LibraryRepository {
         albumReview: data.albumReview,
         trackRatings: data.trackRatings,
       },
+    });
+  }
+
+  public async remove(userId: string, albumId: number) {
+    return this.prisma.library.deleteMany({
+      where: { userId, albumId },
     });
   }
 }

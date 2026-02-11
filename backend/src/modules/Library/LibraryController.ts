@@ -21,6 +21,7 @@ class LibraryController {
     const router = Router();
 
     router.put('/', rescue(this.upsert));
+    router.delete('/:albumId', rescue(this.remove));
 
     return router;
   }
@@ -68,6 +69,20 @@ class LibraryController {
     });
 
     res.status(StatusCodes.OK).send();
+  };
+
+  private remove = async (req: Request, res: Response) => {
+    const userId = (req as any).user.id;
+    const albumId = Number(req.params.albumId);
+
+    if (!userId || Number.isNaN(albumId)) {
+      res.status(StatusCodes.NO_CONTENT).send();
+      return;
+    }
+
+    await this.repo.remove(userId, albumId);
+    
+    res.status(StatusCodes.NO_CONTENT).send();
   };
 }
 

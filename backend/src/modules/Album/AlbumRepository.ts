@@ -3,12 +3,12 @@ import { TransactionClient } from '../../../generated/prisma/internal/prismaName
 import { AlbumDTO } from './types';
 
 class AlbumRepository {
-  constructor(private client: PrismaClient) {
-    this.client = client;
+  constructor(private prisma: PrismaClient) {
+    this.prisma = prisma;
   }
 
   public async upsert(data: AlbumDTO, trx?: TransactionClient) {
-    const instance = trx ?? this.client;
+    const instance = trx ?? this.prisma;
 
     return instance.album.upsert({
       where: { id: data.id },
