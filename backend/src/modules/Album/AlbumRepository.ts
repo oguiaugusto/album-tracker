@@ -17,8 +17,11 @@ class AlbumRepository {
     });
   }
 
-  public async findById(id: number) {
-    return this.prisma.album.findUnique({ where: { id } });
+  public async findById(id: number, userId: string) {
+    return this.prisma.album.findUnique({
+      where: { id },
+      include: { library: { where: { userId } } },
+    });
   }
 }
 

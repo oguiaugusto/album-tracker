@@ -52,10 +52,15 @@ class AlbumController {
 
   private details = async (req: Request, res: Response) => {
     const id = z.coerce.number().int().positive().parse(req.params.id);
+    const userId = (req as any).user.id;
 
-    const exAlbum = await this.repo.findById(id);
+    const exAlbum = await this.repo.findById(id, userId);
     if (exAlbum) {
-      res.status(StatusCodes.OK).json(exAlbum);
+      const album = {
+        ...exAlbum,
+        library: exAlbum?.library?.[0],
+      };
+      res.status(StatusCodes.OK).json(album);
       return;
     }
 
