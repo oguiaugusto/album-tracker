@@ -1,6 +1,13 @@
-import { PrismaClient } from '../../../generated/prisma/client';
+import { Prisma, PrismaClient } from '../../../generated/prisma/client';
 import { TransactionClient } from '../../../generated/prisma/internal/prismaNamespace';
+import { SORT_FIELDS } from './constants';
 import { LibraryDTO } from './types';
+
+type Params = {
+  q: string;
+  sortBy: typeof SORT_FIELDS[number];
+  order: 'asc' | 'desc';
+};
 
 class LibraryRepository {
   constructor(private prisma: PrismaClient) {
@@ -24,6 +31,59 @@ class LibraryRepository {
   public async remove(userId: string, albumId: number) {
     return this.prisma.library.deleteMany({
       where: { userId, albumId },
+    });
+  }
+
+  public async findAllWithAlbums(userId: string, params: Params) {
+    const searchFields = ['artist', 'title', 'genre'];
+
+    let orderBy: Prisma.LibraryOrderByWithRelationInput[];
+
+    const getMultiOrderBy = (currField: string) => {
+      const arr: typeof orderBy = [];
+      const order = params.order;
+
+      if (currField !== 'artist') arr.push({ album: { artist: order } });
+      if (currField !== 'title') arr.push({ album: { title: order } });
+      if (currField !== 'originalYear') arr.push({ album: { originalYear: order } });
+      if (currField !== 'releaseYear') arr.push({ album: { releaseYear: order } });
+
+      return arr;
+    };
+
+    if (params.sortBy === 'albumRating') {
+      orderBy = [
+        { albumRating: params.order },
+        ...getMultiOrderBy(params.sortBy),
+      ];
+    } else if (params.sortBy === 'originalYear') {
+      orderBy = [
+        { album: { originalYear: params.order } },
+        ...getMultiOrderBy(params.sortBy),
+      ];
+    } else {
+      orderBy = [
+        { album: { [params.sortBy]: params.order } },
+        ...getMultiOrderBy(params.sortBy),
+      ];
+    }
+
+    const albumWhere: Prisma.LibraryWhereInput['album'] = {
+      OR: searchFields.map((x) => ({
+        [x]: {
+          contains: params.q,
+          mode: 'insensitive',
+        },
+      })),
+    };
+
+    return this.prisma.library.findMany({
+      where: {
+        userId,
+        album: params.q.trim() ? albumWhere : undefined,
+      },
+      include: { album: true },
+      orderBy,
     });
   }
 }

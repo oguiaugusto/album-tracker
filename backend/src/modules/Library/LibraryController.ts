@@ -5,6 +5,7 @@ import { StatusCodes } from 'http-status-codes';
 import { PrismaClient } from '../../../generated/prisma/client';
 import LibraryRepository from './LibraryRepository';
 import AlbumRepository from '../Album/AlbumRepository';
+import { SORT_FIELDS } from './constants';
 
 class LibraryController {
   constructor(
@@ -22,6 +23,7 @@ class LibraryController {
 
     router.put('/upsert', rescue(this.upsert));
     router.delete('/:albumId', rescue(this.remove));
+    router.get('/', rescue(this.list));
 
     return router;
   }
@@ -83,6 +85,31 @@ class LibraryController {
     await this.repo.remove(userId, albumId);
     
     res.status(StatusCodes.NO_CONTENT).send();
+  };
+
+  private list = async (req: Request, res: Response) => {
+    const userId = (req as any).user.id;
+
+    const q = String(req.query.q || '');
+    const sortByParam = String(req.query.sortBy || '');
+    const orderParam = String(req.query.order || '').toLowerCase();
+
+    let sortBy: typeof SORT_FIELDS[number];
+    const order: 'asc' | 'desc' = orderParam === 'desc' ? 'desc' : 'asc';
+
+    if (!SORT_FIELDS.includes(sortByParam as any)) {
+      sortBy = SORT_FIELDS[0];
+    } else {
+      sortBy = sortByParam as typeof sortBy;
+    }
+
+    const allLibrariesWithAlbums = await this.repo.findAllWithAlbums(userId, { q, sortBy, order });
+    const albums = allLibrariesWithAlbums.map((x) => {
+      const { album, ...library } = x;
+      return { ...album, library };
+    });
+
+    res.status(StatusCodes.OK).json(albums);
   };
 }
 
