@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { AlbumPublic } from '../types/album';
 import type { Library } from '../types/library';
-import { toast } from 'react-toastify';
+import { handleToastError } from '../utils/handleToastError';
 
 type Params = {
   q: string;
@@ -19,9 +19,7 @@ async function upsertLibrary(library: Library, album: AlbumPublic) {
   try {
     await axios.put(API_URL + UPSERT_ENDPOINT, { library, album });
   } catch (err: any) {
-    let message = 'Error on saving album';
-    if ('message' in err) message += `: ${err.message}`;
-    toast.error(message);
+    handleToastError(err, 'Error on saving album');
   }
 }
 
@@ -29,9 +27,7 @@ async function removeLibrary(albumId: number) {
   try {
     await axios.delete(API_URL + REMOVE_ENDPOINT + albumId);
   } catch (err: any) {
-    let message = 'Error on removing album';
-    if ('message' in err) message += `: ${err.message}`;
-    toast.error(message);
+    handleToastError(err, 'Error on removing album');
   }
 }
 
@@ -42,10 +38,7 @@ async function listLibrary(params: Params) {
     });
     return data;
   } catch (err: any) {
-    let message = 'Error on loading library';
-    if ('message' in err) message += `: ${err.message}`;
-    toast.error(message);
-
+    handleToastError(err, 'Error on loading library');
     return [];
   }
 }

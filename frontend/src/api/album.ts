@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type { AlbumPublic, AlbumSearch } from '../types/album';
-import { toast } from 'react-toastify';
+import { handleToastError } from '../utils/handleToastError';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -18,10 +18,7 @@ async function searchAlbums(q: string) {
 
     return data;
   } catch (err: any) {
-    let message = 'Error on searching albums';
-    if ('message' in err) message += `: ${err.message}`;
-    toast.error(message);
-
+    handleToastError(err, 'Error on searching albums');
     return [];
   }
 }
@@ -34,10 +31,7 @@ async function findAlbum(id: string) {
 
     return data;
   } catch (err: any) {
-    let message = 'Error on loading album';
-    if ('message' in err) message += `: ${err.message}`;
-    toast.error(message);
-
+    handleToastError(err, 'Error on loading album');
     return null;
   }
 }
