@@ -5,7 +5,7 @@ import { findAlbum } from '../api/album';
 import { Loader } from '../components/Loader';
 import { RatingStars } from '../components/RatingStars';
 import { ReviewDialog } from '../components/ReviewDialog';
-import { upsertLibrary } from '../api/library';
+import { removeLibrary, upsertLibrary } from '../api/library';
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -62,7 +62,16 @@ const Album: React.FC = () => {
       if (saveTimeout.current) clearTimeout(saveTimeout.current);
 
       saveTimeout.current = window.setTimeout(() => {
-        upsertLibrary(next, album);
+        const reviewEmpty = !next.albumReview?.trim();
+        const allTracksZero = Object.values(next.trackRatings).every(
+          (v) => v === 0,
+        );
+
+        if (next.albumRating === 0 && reviewEmpty && allTracksZero) {
+          removeLibrary(album.id);
+        } else {
+          upsertLibrary(next, album);
+        }
       }, 800);
     },
     [album],

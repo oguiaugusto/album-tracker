@@ -12,6 +12,7 @@ type Params = {
 const API_URL = import.meta.env.VITE_API_URL;
 
 const UPSERT_ENDPOINT = '/library/upsert';
+const REMOVE_ENDPOINT = '/library/';
 const LIST_ENDPOINT = '/library/';
 
 async function upsertLibrary(library: Library, album: AlbumPublic) {
@@ -19,6 +20,16 @@ async function upsertLibrary(library: Library, album: AlbumPublic) {
     await axios.put(API_URL + UPSERT_ENDPOINT, { library, album });
   } catch (err: any) {
     let message = 'Error on saving album';
+    if ('message' in err) message += `: ${err.message}`;
+    toast.error(message);
+  }
+}
+
+async function removeLibrary(albumId: number) {
+  try {
+    await axios.delete(API_URL + REMOVE_ENDPOINT + albumId);
+  } catch (err: any) {
+    let message = 'Error on removing album';
     if ('message' in err) message += `: ${err.message}`;
     toast.error(message);
   }
@@ -39,4 +50,4 @@ async function listLibrary(params: Params) {
   }
 }
 
-export { upsertLibrary, listLibrary };
+export { upsertLibrary, removeLibrary, listLibrary };
