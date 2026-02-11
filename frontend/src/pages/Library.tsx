@@ -9,16 +9,16 @@ import {
 } from 'lucide-react';
 import { Loader } from '../components/Loader';
 import { Input } from '../components/Input';
-import { useLibrary } from '../hooks/useLibrary';
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumItem } from '../components/AlbumItem';
 import { useSearchParams } from 'react-router-dom';
-import type { LibraryAlbum } from '../types/album';
+import type { AlbumPublic } from '../types/album';
+import { listLibrary } from '../api/library';
 
 type SortField = keyof typeof SORT_FIELDS;
 type ViewMode = 'grid' | 'list';
 
-const SORT_FIELDS: Partial<Record<keyof LibraryAlbum, string>> = {
+const SORT_FIELDS: Record<string, string> = {
   artist: 'Artist',
   title: 'Title',
   genre: 'Genre',
@@ -44,10 +44,9 @@ const Library: React.FC = () => {
     return value;
   };
 
-  const { items, getFilteredLibrary } = useLibrary();
-  const [albums, setAlbums] = useState<LibraryAlbum[]>(items);
+  const [albums, setAlbums] = useState<AlbumPublic[]>([]);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [query, setQuery] = useState(getInitialParam('q', ''));
   const [sortBy, setSortBy] = useState(
@@ -64,47 +63,44 @@ const Library: React.FC = () => {
     getInitialParam('view', 'grid') as ViewMode,
   );
 
+  const [debouncedQuery, setDebouncedQuery] = useState(query);
+
   const reqId = useRef(0);
 
-  const fetchData = useCallback(() => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     const myId = ++reqId.current;
 
     try {
-      const data = getFilteredLibrary({ query, sortBy, reverse });
+      const data = await listLibrary({
+        q: debouncedQuery,
+        order: reverse ? 'desc' : 'asc',
+        sortBy,
+      });
 
       if (myId !== reqId.current) return;
       setAlbums(data);
     } finally {
       if (myId === reqId.current) setLoading(false);
     }
-  }, [getFilteredLibrary, query, reverse, sortBy]);
+  }, [debouncedQuery, reverse, sortBy]);
 
-  const syncParams = async () => {
+  useEffect(() => {
     const next = new URLSearchParams();
 
-    if (query.trim()) next.set('q', query.trim());
+    if (debouncedQuery.trim()) next.set('q', debouncedQuery.trim());
     next.set('sortBy', String(sortBy) || 'artist');
     next.set('order', reverse ? 'desc' : 'asc');
     next.set('view', viewMode);
 
     setSearchParams(next, { replace: true });
-    await fetchData();
-  };
+    fetchData();
+
+  }, [debouncedQuery, fetchData, reverse, setSearchParams, sortBy, viewMode]);
 
   useEffect(() => {
-    syncParams();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reverse, sortBy, viewMode]);
-
-  useEffect(() => {
-    const to = setTimeout(() => {
-      syncParams();
-    }, 400);
-
+    const to = setTimeout(() => setDebouncedQuery(query), 400);
     return () => clearTimeout(to);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   const viewClasses: [string, string] = [
@@ -153,10 +149,12 @@ const Library: React.FC = () => {
                       className="text-yellow-600 fill-yellow-600 mt-[-2.5px]"
                     />
                     <span className="tabular-nums">
-                      {x.albumRating ? (x.albumRating / 2).toFixed(1) : '—'}
+                      {x.library?.albumRating
+                        ? (x.library?.albumRating / 2).toFixed(1)
+                        : '—'}
                     </span>
                   </span>
-                  {x.albumReview?.trim() ? (
+                  {x.library?.albumReview?.trim() ? (
                     <MessageSquareIcon
                       size={12}
                       className="text-zinc-500 fill-zinc-500"

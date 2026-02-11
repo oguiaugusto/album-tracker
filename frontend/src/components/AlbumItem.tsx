@@ -1,10 +1,10 @@
-import type { LibraryAlbum } from '../types/album';
+import type { AlbumPublic } from '../types/album';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquareIcon, StarIcon } from 'lucide-react';
 
 type Props = {
-  album: LibraryAlbum;
+  album: AlbumPublic;
 };
 
 const AlbumItem: React.FC<Props> = ({ album }) => {
@@ -32,15 +32,13 @@ const AlbumItem: React.FC<Props> = ({ album }) => {
           </div>
           <p className="text-xs text-zinc-400 truncate">{album.artist}</p>
           <div className="mt-0.5 flex items-center gap-1 text-[11px] text-zinc-400">
-            <span className="shrink-0 tabular-nums">
-              {displayYear ?? '—'}
-            </span>
+            <span className="shrink-0 tabular-nums">{displayYear ?? '—'}</span>
             <span className="text-[7px]">•</span>
             <span className="truncate">{album.genre}</span>
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          {album.albumReview?.trim() ? (
+          {album.library?.albumReview?.trim() ? (
             <MessageSquareIcon
               size={12}
               className="hidden sm:block text-zinc-500 fill-zinc-500"
@@ -49,7 +47,9 @@ const AlbumItem: React.FC<Props> = ({ album }) => {
           <div className="flex items-center gap-1">
             <StarIcon size={12} className="text-yellow-600 fill-yellow-600" />
             <span className="text-[11px] tabular-nums text-zinc-300">
-              {album.albumRating ? (album.albumRating / 2).toFixed(1) : '—'}
+              {album.library?.albumRating
+                ? (album.library?.albumRating / 2).toFixed(1)
+                : '—'}
             </span>
           </div>
         </div>
