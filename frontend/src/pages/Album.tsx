@@ -1,11 +1,11 @@
 import type { AlbumDetails } from '../interfaces/album';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { findAlbum } from '../api/album';
 import { Loader } from '../components/Loader';
 import { RatingStars } from '../components/RatingStars';
-import { useLibrary } from '../hooks/useLibrary';
 import { ReviewDialog } from '../components/ReviewDialog';
+import { upsertLibrary } from '../api/library';
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -16,9 +16,9 @@ const Album: React.FC = () => {
 
   const [albumReview, setAlbumReview] = useState('');
   const [albumRating, setAlbumRating] = useState(0);
-  const [trackRating, setTrackRating] = useState<Record<number, number>>({});
+  const [trackRatings, setTrackRatings] = useState<Record<number, number>>({});
 
-  const { getAlbumById, upsertAlbumReview, upsertTrackRating } = useLibrary();
+  const saveTimeout = useRef<number | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!id) {
@@ -34,17 +34,37 @@ const Album: React.FC = () => {
     }
 
     setAlbum({ ...data });
-    setTrackRating(Object.fromEntries(data.tracks.map((x) => [x.id, 0])));
+    setTrackRatings(Object.fromEntries(data.tracks.map((x) => [x.id, 0])));
 
-    const libAlbum = getAlbumById(data.id);
-    if (libAlbum) {
-      if (libAlbum.albumReview) setAlbumReview(libAlbum.albumReview);
-      if (libAlbum.albumRating) setAlbumRating(libAlbum.albumRating);
-      if (libAlbum.trackRatings) setTrackRating(libAlbum.trackRatings);
+    if (data?.library?.albumReview) {
+      setAlbumReview(data?.library?.albumReview);
+    }
+    if (data?.library?.albumRating) {
+      setAlbumRating(data?.library?.albumRating);
+    }
+    if (data?.library?.trackRatings) {
+      setTrackRatings(data?.library?.trackRatings);
     }
 
     setLoading(false);
-  }, [getAlbumById, id, navigate]);
+  }, [id, navigate]);
+
+  const saveLibrary = useCallback(
+    (next: {
+      albumRating: number;
+      albumReview: string;
+      trackRatings: Record<number, number>;
+    }) => {
+      if (!album) return;
+
+      if (saveTimeout.current) clearTimeout(saveTimeout.current);
+
+      saveTimeout.current = window.setTimeout(() => {
+        upsertLibrary(next, album);
+      }, 800);
+    },
+    [album],
+  );
 
   useEffect(() => {
     fetchData();
@@ -90,14 +110,21 @@ const Album: React.FC = () => {
             <div className="mt-4 w-full flex items-center justify-center lg:justify-start gap-2">
               <ReviewDialog
                 value={albumReview}
-                onSave={(x) => upsertAlbumReview(album, albumRating, x)}
+                onSave={(x) => {
+                  setAlbumReview(x);
+                  saveLibrary({
+                    albumRating,
+                    albumReview: x,
+                    trackRatings,
+                  });
+                }}
               />
               <div>
                 <RatingStars
                   value={albumRating}
                   onChange={(x) => {
                     setAlbumRating(x);
-                    upsertAlbumReview(album, x, albumReview);
+                    saveLibrary({ albumRating: x, albumReview, trackRatings });
                   }}
                 />
               </div>
@@ -124,11 +151,18 @@ const Album: React.FC = () => {
                 </div>
                 <div className="shrink-0 text-xs text-zinc-400">
                   <RatingStars
-                    value={trackRating[x.id]}
+                    value={trackRatings[x.id]}
                     size={20}
-                    onChange={(val) => {
-                      setTrackRating((p) => ({ ...p, [x.id]: val }));
-                      upsertTrackRating(album, x.id, val);
+                    onChange={(next) => {
+                      setTrackRatings((prev) => {
+                        const nextMap = { ...prev, [x.id]: next };
+                        saveLibrary({
+                          albumRating,
+                          albumReview,
+                          trackRatings: nextMap,
+                        });
+                        return nextMap;
+                      });
                     }}
                   />
                 </div>

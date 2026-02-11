@@ -20,7 +20,7 @@ class LibraryController {
   public router() {
     const router = Router();
 
-    router.put('/', rescue(this.upsert));
+    router.put('/upsert', rescue(this.upsert));
     router.delete('/:albumId', rescue(this.remove));
 
     return router;
