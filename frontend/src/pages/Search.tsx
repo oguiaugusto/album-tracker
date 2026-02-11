@@ -1,4 +1,4 @@
-import type { Album } from '../interfaces/album';
+import type { AlbumSearch } from '../types/album';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchIcon } from 'lucide-react';
 import { AlbumCard } from '../components/AlbumCard';
@@ -13,7 +13,7 @@ const Search: React.FC = () => {
   const [query, setQuery] = useState('');
   const [lastQuery, setLastQuery] = useState<string | null>(null);
 
-  const [albums, setAlbums] = useState<Album[]>([]);
+  const [albums, setAlbums] = useState<AlbumSearch[]>([]);
   const [loading, setLoading] = useState(false);
 
   const reqId = useRef(0);

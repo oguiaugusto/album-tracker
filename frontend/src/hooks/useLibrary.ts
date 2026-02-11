@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AlbumDetails, LibraryAlbum } from '../interfaces/album';
+import type { AlbumPublic, LibraryAlbum } from '../types/album';
 import { sortObjArray } from '../helpers/sortObjArray';
 
 type SearchFilters = {
@@ -44,7 +44,7 @@ function useLibrary() {
   }, [items, persist]);
 
   const getAlbumBase = (
-    album: AlbumDetails,
+    album: AlbumPublic,
   ): Omit<LibraryAlbum, 'albumRating' | 'albumReview' | 'trackRatings'> => {
     return {
       id: album.id,
@@ -54,14 +54,14 @@ function useLibrary() {
       releaseYear: album.releaseYear,
       originalYear: album.originalYear,
       genre: album.genre,
-      updatedAt: new Date().toISOString(),
+      updatedAt: new Date(),
     };
   };
 
   const upsertAlbumReview = useCallback(
-    (album: AlbumDetails, rating?: number, review?: string) => {
+    (album: AlbumPublic, rating?: number, review?: string) => {
       setItems((p) => {
-        const now = new Date().toISOString();
+        const now = new Date();
         const existing = p[album.id];
 
         const base = existing ?? getAlbumBase(album);
@@ -81,9 +81,9 @@ function useLibrary() {
   );
 
   const upsertTrackRating = useCallback(
-    (album: AlbumDetails, trackId: number, rating: number) => {
+    (album: AlbumPublic, trackId: number, rating: number) => {
       setItems((p) => {
-        const now = new Date().toISOString();
+        const now = new Date();
         const existing = p[album.id];
 
         const base = existing ?? getAlbumBase(album);

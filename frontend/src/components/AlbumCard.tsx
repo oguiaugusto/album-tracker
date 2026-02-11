@@ -1,9 +1,9 @@
 import React from 'react';
-import type { Album } from '../interfaces/album';
+import type { AlbumSearch } from '../types/album';
 import { Link } from 'react-router-dom';
 
 type Props = {
-  album: Album;
+  album: AlbumSearch;
   addRow?: React.ReactNode;
 };
 

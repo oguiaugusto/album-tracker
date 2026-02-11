@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AlbumDetails, Album } from '../interfaces/album';
+import type { AlbumPublic, AlbumSearch } from '../types/album';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -9,7 +9,7 @@ const DETAILS_ENDPOINT = '/album/';
 async function searchAlbums(q: string) {
   try {
     console.log(API_URL + SEARCH_ENDPOINT);
-    const { data } = await axios.get<Album[]>(API_URL + SEARCH_ENDPOINT, {
+    const { data } = await axios.get<AlbumSearch[]>(API_URL + SEARCH_ENDPOINT, {
       params: { q },
     });
 
@@ -24,7 +24,7 @@ async function searchAlbums(q: string) {
 
 async function findAlbum(id: string) {
   try {
-    const { data } = await axios.get<AlbumDetails>(
+    const { data } = await axios.get<AlbumPublic>(
       API_URL + DETAILS_ENDPOINT + id,
     );
 

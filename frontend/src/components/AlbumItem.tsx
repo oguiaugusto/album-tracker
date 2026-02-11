@@ -1,4 +1,4 @@
-import type { LibraryAlbum } from '../interfaces/album';
+import type { LibraryAlbum } from '../types/album';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquareIcon, StarIcon } from 'lucide-react';

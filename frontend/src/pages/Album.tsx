@@ -1,4 +1,4 @@
-import type { AlbumDetails } from '../interfaces/album';
+import type { AlbumPublic } from '../types/album';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { findAlbum } from '../api/album';
@@ -12,7 +12,7 @@ const Album: React.FC = () => {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
-  const [album, setAlbum] = useState<AlbumDetails | null>(null);
+  const [album, setAlbum] = useState<AlbumPublic | null>(null);
 
   const [albumReview, setAlbumReview] = useState('');
   const [albumRating, setAlbumRating] = useState(0);
@@ -34,7 +34,7 @@ const Album: React.FC = () => {
     }
 
     setAlbum({ ...data });
-    setTrackRatings(Object.fromEntries(data.tracks.map((x) => [x.id, 0])));
+    setTrackRatings(Object.fromEntries((data.tracks || []).map((x) => [x.id, 0])));
 
     if (data?.library?.albumReview) {
       setAlbumReview(data?.library?.albumReview);
@@ -133,7 +133,7 @@ const Album: React.FC = () => {
         </div>
         <div className="w-full">
           <div className="rounded-xl overflow-hidden">
-            {album.tracks.map((x, i) => (
+            {(album.tracks || []).map((x, i) => (
               <div
                 key={x.id}
                 className="grid grid-cols-[36px_1fr_auto] items-center gap-3 px-4 py-3 border-b border-zinc-800 last:border-b-0 hover:bg-zinc-900/40"

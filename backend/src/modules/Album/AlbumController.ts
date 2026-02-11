@@ -4,10 +4,10 @@ import rescue from 'express-rescue';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { PrismaClient } from '../../../generated/prisma/client';
-import { DeezerAlbumResponse, DeezerSearchResponse } from './types';
+import { AlbumSearch, DeezerAlbumResponse, DeezerSearchResponse } from './types';
+import { findOriginalYear } from './api/musicbrainz';
 import AlbumRepository from './AlbumRepository';
 import RequestError from '../../shared/RequestError';
-import { findOriginalYear } from './api/musicbrainz';
 
 const API_URL = 'https://api.deezer.com';
 
@@ -40,7 +40,7 @@ class AlbumController {
       { params: { q } },
     );
 
-    const items = data.data.map((x) => ({
+    const items: AlbumSearch[] = data.data.map((x) => ({
       id: x.id,
       title: x.title,
       artist: x.artist.name,

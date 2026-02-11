@@ -13,7 +13,7 @@ import { useLibrary } from '../hooks/useLibrary';
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumItem } from '../components/AlbumItem';
 import { useSearchParams } from 'react-router-dom';
-import type { LibraryAlbum } from '../interfaces/album';
+import type { LibraryAlbum } from '../types/album';
 
 type SortField = keyof typeof SORT_FIELDS;
 type ViewMode = 'grid' | 'list';

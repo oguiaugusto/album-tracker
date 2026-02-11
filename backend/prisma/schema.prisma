@@ -24,7 +24,7 @@ model Album {
   artist       String
   contributors String[] @default([])
   cover        String
-  genre        String?
+  genre        String
   releaseYear  Int
   originalYear Int?
   tracks       Json
