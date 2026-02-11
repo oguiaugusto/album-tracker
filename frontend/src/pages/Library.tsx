@@ -95,7 +95,6 @@ const Library: React.FC = () => {
 
     setSearchParams(next, { replace: true });
     fetchData();
-
   }, [debouncedQuery, fetchData, reverse, setSearchParams, sortBy, viewMode]);
 
   useEffect(() => {

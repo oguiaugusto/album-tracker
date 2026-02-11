@@ -34,7 +34,9 @@ const Album: React.FC = () => {
     }
 
     setAlbum({ ...data });
-    setTrackRatings(Object.fromEntries((data.tracks || []).map((x) => [x.id, 0])));
+    setTrackRatings(
+      Object.fromEntries((data.tracks || []).map((x) => [x.id, 0])),
+    );
 
     if (data?.library?.albumReview) {
       setAlbumReview(data?.library?.albumReview);
@@ -136,7 +138,7 @@ const Album: React.FC = () => {
             {(album.tracks || []).map((x, i) => (
               <div
                 key={x.id}
-                className="grid grid-cols-[36px_1fr_auto] items-center gap-3 px-4 py-3 border-b border-zinc-800 last:border-b-0 hover:bg-zinc-900/40"
+                className="grid grid-cols-[36px_1fr_auto] items-center gap-3 pl-5 pr-6 py-3 border-b border-zinc-800 last:border-b-0 hover:bg-zinc-900/40"
               >
                 <div className="text-center text-xs text-zinc-500 tabular-nums">
                   {i + 1}
