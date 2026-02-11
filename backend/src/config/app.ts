@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { StatusCodes } from 'http-status-codes';
+import ErrorMiddleware from '../shared/middlewares/error';
 
 class App {
   private app = express();
@@ -9,6 +9,7 @@ class App {
   constructor() {
     this.config();
     this.routes();
+    this.app.use(ErrorMiddleware.handle);
   }
 
   private config() {
