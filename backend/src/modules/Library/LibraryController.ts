@@ -73,7 +73,7 @@ class LibraryController {
 
   private remove = async (req: Request, res: Response) => {
     const userId = (req as any).user.id;
-    const albumId = Number(req.params.albumId);
+    const albumId = z.coerce.number().int().positive().parse(req.params.albumId);
 
     if (!userId || Number.isNaN(albumId)) {
       res.status(StatusCodes.NO_CONTENT).send();

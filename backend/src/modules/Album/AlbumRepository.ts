@@ -16,6 +16,10 @@ class AlbumRepository {
       update: {},
     });
   }
+
+  public async findById(id: number) {
+    return this.prisma.album.findUnique({ where: { id } });
+  }
 }
 
 export default AlbumRepository;

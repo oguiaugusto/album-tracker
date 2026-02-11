@@ -4,12 +4,15 @@ import rescue from 'express-rescue';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { PrismaClient } from '../../../generated/prisma/client';
-import { DeezerSearchResponse } from './types';
+import { DeezerAlbumResponse, DeezerSearchResponse } from './types';
 import AlbumRepository from './AlbumRepository';
+import RequestError from '../../shared/RequestError';
+import { findOriginalYear } from './api/musicbrainz';
 
 const API_URL = 'https://api.deezer.com';
 
 const SEARCH_ENDPOINT = '/search/album';
+const DETAILS_ENDPOINT = '/album/';
 
 class AlbumController {
   constructor(
@@ -24,6 +27,7 @@ class AlbumController {
     const router = Router();
 
     router.get('/search', rescue(this.search));
+    router.get('/:id', rescue(this.details));
 
     return router;
   }
@@ -44,6 +48,52 @@ class AlbumController {
     }));
 
     res.status(StatusCodes.OK).json({ data: items });
+  };
+
+  private details = async (req: Request, res: Response) => {
+    const id = z.coerce.number().int().positive().parse(req.params.id);
+
+    const exAlbum = await this.repo.findById(id);
+    if (exAlbum) {
+      res.status(StatusCodes.OK).json(exAlbum);
+      return;
+    }
+
+    const { data } = await axios.get<DeezerAlbumResponse>(
+      API_URL + DETAILS_ENDPOINT + id,
+    );
+
+    if ('error' in data) {
+      throw new RequestError(
+        StatusCodes.NOT_FOUND,
+        'Album not found',
+      );
+    }
+
+    const album = {
+      id: data.id,
+      title: data.title,
+      artist: data.artist.name,
+      contributors: data?.contributors?.map((x) => x.name),
+      cover: data.cover_big,
+      releaseYear: new Date(data.release_date).getFullYear(),
+      originalYear: null as number | null,
+      genre: data.genres.data[0]?.name ?? 'Unknown',
+      tracks: data.tracks.data.map((x) => ({
+        id: x.id,
+        title: x.title,
+        artist: x.artist.name,
+      })),
+    };
+
+    try {
+      const originalYear = await findOriginalYear(album.artist, album.title);
+      album.originalYear = originalYear;
+    } catch {
+      album.originalYear = null;
+    }
+
+    res.status(StatusCodes.OK).json(album);
   };
 }
 
