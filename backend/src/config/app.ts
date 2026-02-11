@@ -3,10 +3,12 @@ import { StatusCodes } from 'http-status-codes';
 import express from 'express';
 import cors from 'cors';
 import ErrorMiddleware from '../shared/middlewares/error';
+import AlbumController from '../modules/Album/AlbumController';
 import LibraryController from '../modules/Library/LibraryController';
 import TempUserMiddleware from '../shared/middlewares/tempUser';
 
 type Controllers = {
+  album: AlbumController;
   library: LibraryController;
 };
 
@@ -38,6 +40,12 @@ class App {
     this.app.get('/', (_, res) => {
       res.status(StatusCodes.OK).json({ message: 'Online!' });
     });
+
+    this.app.use(
+      '/album',
+      TempUserMiddleware.handle,
+      this.controllers.album.router(),
+    );
 
     this.app.use(
       '/library',
