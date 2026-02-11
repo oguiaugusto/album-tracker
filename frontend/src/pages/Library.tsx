@@ -91,11 +91,10 @@ const Library: React.FC = () => {
     if (debouncedQuery.trim()) next.set('q', debouncedQuery.trim());
     next.set('sortBy', String(sortBy) || 'artist');
     next.set('order', reverse ? 'desc' : 'asc');
-    next.set('view', viewMode);
 
     setSearchParams(next, { replace: true });
     fetchData();
-  }, [debouncedQuery, fetchData, reverse, setSearchParams, sortBy, viewMode]);
+  }, [debouncedQuery, fetchData, reverse, setSearchParams, sortBy]);
 
   useEffect(() => {
     const to = setTimeout(() => setDebouncedQuery(query), 400);
