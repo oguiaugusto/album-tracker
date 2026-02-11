@@ -7,6 +7,12 @@
   }
 }
 
+:root {
+  --toastify-color-dark: var(--color-zinc-800);
+  --toastify-icon-color-error: var(--color-red-400);
+  --toastify-color-progress-error: var(--color-red-400);
+}
+
 html,
 body,
 #root {
