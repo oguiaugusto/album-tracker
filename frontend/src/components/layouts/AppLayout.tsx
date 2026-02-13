@@ -1,12 +1,23 @@
 import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import iconLogo from '../../assets/icon.png';
+import inlineLogo from '../../assets/inline-logo.png';
 
 const AppLayout: React.FC = () => {
   return (
     <div className="min-h-full bg-zinc-900 text-zinc-100 pb-20">
       <header className="border-b border-zinc-800">
         <div className="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
-          <h1 className="text-lg font-semibold">Album Tracker</h1>
+          <img
+            src={iconLogo}
+            alt="Album Tracker icon"
+            className="h-[28px] [@media(width>=480px)]:hidden"
+          />
+          <img
+            src={inlineLogo}
+            alt="Album Tracker inline logo"
+            className="h-[28px] hidden [@media(width>=480px)]:block"
+          />
           <nav className="flex gap-3 text-sm">
             <NavLink
               className={({ isActive }) =>
