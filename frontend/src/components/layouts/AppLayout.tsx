@@ -1,25 +1,9 @@
-import React, { type PropsWithChildren } from 'react';
-import { NavLink } from 'react-router-dom';
-import { Bounce, ToastContainer } from 'react-toastify';
+import React from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
 
-const Wrapper: React.FC<PropsWithChildren> = ({ children }) => {
+const AppLayout: React.FC = () => {
   return (
     <div className="min-h-full bg-zinc-900 text-zinc-100 pb-20">
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        limit={1}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss={false}
-        draggable
-        pauseOnHover
-        theme="dark"
-        transition={Bounce}
-        className="text-sm"
-      />
       <header className="border-b border-zinc-800">
         <div className="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
           <h1 className="text-lg font-semibold">Album Tracker</h1>
@@ -43,9 +27,11 @@ const Wrapper: React.FC<PropsWithChildren> = ({ children }) => {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-6">
+        <Outlet />
+      </main>
     </div>
   );
 };
 
-export { Wrapper };
+export { AppLayout };
