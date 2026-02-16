@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AuthCard } from '../components/AuthCard';
 import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
 import { Link } from 'react-router-dom';
+import { checkPasswordStrength } from '../utils/checkPasswordStrength';
 
 const Register: React.FC = () => {
   const [fields, setFields] = useState({
@@ -12,8 +13,24 @@ const Register: React.FC = () => {
     passwordConfirm: '',
   });
 
+  const [isPasswordValid, setIsPasswordValid] = useState(false);
+  const [passwordScore, setPasswordScore] = useState(0);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFields((p) => ({ ...p, [e.target.name]: e.target.value }));
+  };
+
+  useEffect(() => {
+    const [isValid, score] = checkPasswordStrength(fields.password);
+
+    setIsPasswordValid(isValid);
+    setPasswordScore(score);
+  }, [fields.password]);
+
+  const getPasswordStrengthColour = (score: number) => {
+    if (score < 3) return 'bg-red-500';
+    if (score >= 3 && score < 5) return 'bg-orange-400';
+    return 'bg-green-500';
   };
 
   return (
@@ -39,17 +56,27 @@ const Register: React.FC = () => {
           autoCompleteOff
           required
         />
-        <AuthInput
-          label="Password"
-          type="password"
-          placeholder="••••••••"
-          name="password"
-          value={fields.password}
-          onChange={handleChange}
-          passwordToggle
-          autoCompleteOff
-          required
-        />
+        <div className="flex flex-col items-stretch">
+          <AuthInput
+            label="Password"
+            type="password"
+            placeholder="••••••••"
+            name="password"
+            value={fields.password}
+            onChange={handleChange}
+            passwordToggle
+            autoCompleteOff
+            required
+          />
+          <div className="grid grid-cols-5 gap-2 mt-2 mx-1">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={`password-strength-step-${i}`}
+                className={`h-[5px] ${i < passwordScore ? getPasswordStrengthColour(passwordScore) : 'bg-zinc-700/50'}`}
+              ></div>
+            ))}
+          </div>
+        </div>
         <AuthInput
           label="Confirm Password"
           type="password"
