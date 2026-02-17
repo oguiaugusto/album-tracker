@@ -11,7 +11,6 @@ const Register: React.FC = () => {
     name: '',
     email: '',
     password: '',
-    passwordConfirm: '',
   });
 
   const [isPasswordValid, setIsPasswordValid] = useState(false);
@@ -95,17 +94,6 @@ const Register: React.FC = () => {
             ))}
           </div>
         </div>
-        <AuthInput
-          label="Confirm Password"
-          type="password"
-          placeholder="••••••••"
-          name="passwordConfirm"
-          value={fields.passwordConfirm}
-          onChange={handleChange}
-          passwordToggle
-          autoCompleteOff
-          required
-        />
         <Button
           type="submit"
           className="w-full mt-4 font-extrabold py-3"
