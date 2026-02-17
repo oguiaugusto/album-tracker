@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { AuthCard } from '../components/AuthCard';
 import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
@@ -33,6 +34,22 @@ const Register: React.FC = () => {
     return 'bg-green-500';
   };
 
+  const passwordTooltip = () => (
+    <div>
+      <p className="font-bold">Password must:</p>
+      <ul className="list-disc pl-4">
+        <li>Be at least 8 characters</li>
+        <li>Include at least one letter</li>
+        <li>Include at least one number</li>
+      </ul>
+      <p className="font-bold mt-1">For a stronger password:</p>
+      <ul className="list-disc pl-4">
+        <li>Mix uppercase and lowercase</li>
+        <li>Add special characters</li>
+      </ul>
+    </div>
+  );
+
   return (
     <AuthCard title="Create your account">
       <form className="space-y-4 w-full">
@@ -64,6 +81,7 @@ const Register: React.FC = () => {
             name="password"
             value={fields.password}
             onChange={handleChange}
+            tooltipHTML={renderToString(passwordTooltip())}
             passwordToggle
             autoCompleteOff
             required

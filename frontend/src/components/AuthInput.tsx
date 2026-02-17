@@ -1,6 +1,7 @@
-import { EyeOffIcon, EyeIcon } from 'lucide-react';
+import { EyeOffIcon, EyeIcon, CircleQuestionMark } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Tooltip } from 'react-tooltip';
 
 type Props = {
   name: string;
@@ -13,6 +14,7 @@ type Props = {
   required?: boolean;
   passwordToggle?: boolean;
   errorMessage?: string;
+  tooltipHTML?: string;
   labelLink?: { to: string; text: string };
 };
 
@@ -35,11 +37,28 @@ const AuthInput: React.FC<Props> = (p) => {
 
   return (
     <div className="flex flex-col">
-      <label
-        htmlFor={p.name}
-        className="text-md text-zinc-400 font-semibold ml-1 mb-[2px] flex items-center justify-between"
-      >
-        <span>{p.label}</span>
+      <span className="text-md text-zinc-400 font-semibold ml-1 mb-[2px] flex items-center justify-between">
+        <span className="flex items-center gap-2">
+          <label htmlFor={p.name}>{p.label}</label>
+          {p.tooltipHTML ? (
+            <>
+              <span
+                data-tooltip-id="tooltip"
+                data-tooltip-place="right"
+                data-tooltip-html={p.tooltipHTML}
+              >
+                <CircleQuestionMark size={14} />
+              </span>
+              <Tooltip
+                id="tooltip"
+                style={{
+                  backgroundColor: 'var(--color-zinc-700)',
+                  zIndex: '1000',
+                }}
+              />
+            </>
+          ) : null}
+        </span>
         {p.labelLink ? (
           <Link
             to={p.labelLink.to}
@@ -48,7 +67,7 @@ const AuthInput: React.FC<Props> = (p) => {
             {p.labelLink.text}
           </Link>
         ) : null}
-      </label>
+      </span>
       <div className="relative">
         <input
           id={p.name}
@@ -67,7 +86,7 @@ const AuthInput: React.FC<Props> = (p) => {
         {p.passwordToggle ? renderEye() : null}
       </div>
       {p.errorMessage ? (
-        <p className="text-xs text-red-400 mx-1 mt-[2px]">Error message</p>
+        <p className="text-xs text-red-400 mx-1 mt-[2px]">{p.errorMessage}</p>
       ) : null}
     </div>
   );
