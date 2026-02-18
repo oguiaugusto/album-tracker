@@ -12,6 +12,9 @@ type Props = {
   placeholder?: string;
   autoCompleteOff?: boolean;
   required?: boolean;
+  disabled?: boolean;
+  min?: number;
+  max?: number;
   passwordToggle?: boolean;
   errorMessage?: string;
   tooltipHTML?: string;
@@ -74,7 +77,7 @@ const AuthInput: React.FC<Props> = (p) => {
           type={
             p.passwordToggle ? (showPassword ? 'text' : 'password') : p.type
           }
-          className={`w-full px-4 py-3 text-zinc-100 rounded-lg bg-zinc-900 border border-zinc-700/50 focus:outline-none focus:shadow-sm focus:shadow-zinc-700/50 transition${p.passwordToggle ? ' pr-12' : ''}`}
+          className={`w-full px-4 py-3 text-zinc-100 rounded-lg bg-zinc-900 border border-zinc-700/50 focus:outline-none focus:shadow-sm focus:shadow-zinc-700/50 disabled:bg-zinc-900/20 disabled:text-zinc-400 transition${p.passwordToggle ? ' pr-12' : ''}`}
           aria-autocomplete={p.autoCompleteOff ? 'none' : undefined}
           autoComplete={p.autoCompleteOff ? 'new-password' : undefined}
           placeholder={p.placeholder}
@@ -82,11 +85,14 @@ const AuthInput: React.FC<Props> = (p) => {
           value={p.value}
           onChange={p.onChange}
           required={p.required}
+          disabled={p.disabled}
+          minLength={p.min}
+          maxLength={p.max}
         />
         {p.passwordToggle ? renderEye() : null}
       </div>
       {p.errorMessage ? (
-        <p className="text-xs text-red-400 mx-1 mt-[2px]">{p.errorMessage}</p>
+        <p className="text-xs text-red-400 mx-1 mt-[2px]">{`"${p.label}" ${p.errorMessage}`}</p>
       ) : null}
     </div>
   );
