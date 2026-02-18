@@ -1,6 +1,6 @@
 import { ZodError } from 'zod';
 
-const zodErrorMap = (err: ZodError) => {
+const zodErrorMap = (err: ZodError): [Record<string, string>, string[]] => {
   const fields: Record<string, string> = {};
 
   for (const issue of err.issues) {
@@ -81,7 +81,7 @@ const zodErrorMap = (err: ZodError) => {
     }
   }
 
-  return Object.entries(fields).map(([k, v]) => `${k}: ${v}`);
+  return [fields, Object.entries(fields).map(([k, v]) => `"${k}" ${v}`)];
 };
 
 export { zodErrorMap };

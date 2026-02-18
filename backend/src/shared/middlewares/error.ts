@@ -10,10 +10,11 @@ class ErrorMiddleware {
   public static handle(err: ErrType, _req: Request, res: Response, _next: NextFunction) {
     let status = StatusCodes.INTERNAL_SERVER_ERROR;
     let message: string | string[] | undefined = 'Unexpected server error';
+    let fields: Record<string, any> = {};
 
     if (err instanceof ZodError) {
       status = StatusCodes.BAD_REQUEST;
-      message = zodErrorMap(err);
+      [fields, message] = zodErrorMap(err);
     }
 
     if (err instanceof RequestError) {
@@ -23,7 +24,7 @@ class ErrorMiddleware {
 
     // console.log(err);
 
-    return res.status(status).json({ message });
+    return res.status(status).json({ message, fields });
   };
 }
 
