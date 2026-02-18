@@ -24,6 +24,10 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: initial;
+}
+
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
