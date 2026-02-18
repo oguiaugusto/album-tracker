@@ -9,12 +9,9 @@ const DETAILS_ENDPOINT = '/album/';
 
 async function searchAlbums(q: string) {
   try {
-    console.log(API_URL + SEARCH_ENDPOINT);
     const { data } = await axios.get<AlbumSearch[]>(API_URL + SEARCH_ENDPOINT, {
       params: { q },
     });
-
-    console.log(data);
 
     return data;
   } catch (err: any) {
