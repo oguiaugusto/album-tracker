@@ -3,7 +3,6 @@ import axios from 'axios';
 import rescue from 'express-rescue';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { PrismaClient } from '../../../generated/prisma/client';
 import { AlbumSearch, DeezerAlbumResponse, DeezerSearchResponse } from './types';
 import { findOriginalYear } from './api/musicbrainz';
 import AlbumRepository from './AlbumRepository';
@@ -16,10 +15,8 @@ const DETAILS_ENDPOINT = '/album/';
 
 class AlbumController {
   constructor(
-    private prisma: PrismaClient,
     private repo: AlbumRepository,
   ) {
-    this.prisma = prisma;
     this.repo = repo;
   }
 
