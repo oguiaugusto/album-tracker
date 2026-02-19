@@ -3,3 +3,9 @@ export type UserDTO = {
   email: string;
   password: string;
 };
+
+export type RefreshTokenDTO = {
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+};

@@ -1,5 +1,5 @@
 import { PrismaClient } from '../../../generated/prisma/client';
-import { UserDTO } from './types';
+import { RefreshTokenDTO, UserDTO } from './types';
 
 class AuthRepository {
   constructor(private prisma: PrismaClient) {
@@ -8,6 +8,10 @@ class AuthRepository {
 
   public async createUser(data: UserDTO) {
     return this.prisma.user.create({ data });
+  }
+
+  public async createRefreshToken(data: RefreshTokenDTO) {
+    return this.prisma.refreshToken.create({ data });
   }
 
   public async findUserByEmail(email: string) {
