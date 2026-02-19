@@ -62,7 +62,7 @@ class App {
   }
 
   public start(PORT: string | number) {
-    const envVars = [];
+    const envVars = ['DATABASE_URL', 'JWT_SECRET'];
 
     const invalidEnvVars = envVars.some((str) => {
       const envVar = process.env[str];
