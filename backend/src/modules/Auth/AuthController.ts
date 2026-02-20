@@ -123,11 +123,9 @@ class AuthController {
 
   private logout = async (req: Request, res: Response) => {
     const refreshToken: string = req.cookies?.refreshToken;
-    console.log('ref:', refreshToken);
 
     if (refreshToken) {
       const tokenHash = Token.hashToken(refreshToken);
-      console.log(tokenHash);
       await this.repo.deleteRefreshToken(tokenHash);
     }
 
