@@ -9,6 +9,8 @@ import AuthRepository from './AuthRepository';
 import RequestError from '../../shared/RequestError';
 import Token from './helpers/Token';
 
+const WRONG_CREDENTIALS = 'Email or password is incorrect';
+
 class AuthController {
   constructor(
     private repo: AuthRepository,
@@ -23,6 +25,7 @@ class AuthController {
 
     router.post('/register', rescue(this.register));
     router.post('/login', rescue(this.login));
+    router.post('/refresh', rescue(this.refresh));
 
     return router;
   }
@@ -41,11 +44,32 @@ class AuthController {
     };
   }
 
-  private throwUnauthorizedError(): never {
-    throw new RequestError(
-      StatusCodes.UNAUTHORIZED,
-      'Email or password is incorrect',
-    );
+  private throwUnauthorizedError(message = 'Unauthorized'): never {
+    throw new RequestError(StatusCodes.UNAUTHORIZED, message);
+  }
+
+  private async setupTokens(res: Response, userId: string) {
+    const accessToken = await Token.signAccessToken(userId);
+
+    const refreshToken = Token.generateToken();
+    const tokenHash = Token.hashToken(refreshToken);
+
+    const refreshTokenDTO: RefreshTokenDTO = {
+      tokenHash,
+      userId: userId,
+      expiresAt: dayjsUtc.add(7, 'days').toDate(),
+    };
+
+    await this.repo.createRefreshToken(refreshTokenDTO);
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      path: this.authRefreshPath,
+    });
+
+    return { accessToken };
   }
 
   private register = async (req: Request, res: Response) => {
@@ -70,30 +94,31 @@ class AuthController {
     const x = this.schema.login.parse(req.body);
 
     const user = await this.repo.findUserByEmail(x.email);
-    if (!user) this.throwUnauthorizedError();
+    if (!user) this.throwUnauthorizedError(WRONG_CREDENTIALS);
 
     const matchingPassword = await bcrypt.compare(x.password, user.password);
-    if (!matchingPassword) this.throwUnauthorizedError();
+    if (!matchingPassword) this.throwUnauthorizedError(WRONG_CREDENTIALS);
 
-    const accessToken = await Token.signAccessToken(user.id);
+    const { accessToken } = await this.setupTokens(res, user.id);
+    res.status(StatusCodes.OK).json({ accessToken });
+  };
 
-    const refreshToken = Token.generateToken();
-    const tokenHash = Token.hashToken(refreshToken);
+  private refresh = async (req: Request, res: Response) => {
+    const oldToken: string = req.cookies?.refreshToken;
+    if (!oldToken) this.throwUnauthorizedError();
 
-    const refreshTokenDTO: RefreshTokenDTO = {
-      tokenHash,
-      userId: user.id,
-      expiresAt: dayjsUtc.add(7, 'days').toDate(),
-    };
+    const oldTokenHash = Token.hashToken(oldToken);
+    const stored = await this.repo.findRefreshToken(oldTokenHash);
 
-    await this.repo.createRefreshToken(refreshTokenDTO);
+    if (!stored) this.throwUnauthorizedError();
+    if (dayjsUtc.isAfter(stored.expiresAt)) {
+      await this.repo.deleteRefreshToken(oldTokenHash);
+      this.throwUnauthorizedError();
+    }
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      path: this.authRefreshPath,
-    });
+    await this.repo.deleteRefreshToken(oldTokenHash);
+    const { accessToken } = await this.setupTokens(res, stored.userId);
+
     res.status(StatusCodes.OK).json({ accessToken });
   };
 }

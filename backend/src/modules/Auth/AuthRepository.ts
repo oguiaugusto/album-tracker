@@ -17,6 +17,14 @@ class AuthRepository {
   public async findUserByEmail(email: string) {
     return this.prisma.user.findUnique({ where: { email } });
   }
+  
+  public async findRefreshToken(tokenHash: string) {
+    return this.prisma.refreshToken.findUnique({ where: { tokenHash } });
+  }
+
+  public async deleteRefreshToken(tokenHash: string) {
+    return this.prisma.refreshToken.deleteMany({ where: { tokenHash } });
+  }
 }
 
 export default AuthRepository;
