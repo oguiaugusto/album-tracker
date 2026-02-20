@@ -6,9 +6,10 @@ import ErrorMiddleware from '../shared/middlewares/error';
 import AuthController from '../modules/Auth/AuthController';
 import AlbumController from '../modules/Album/AlbumController';
 import LibraryController from '../modules/Library/LibraryController';
-import TempUserMiddleware from '../shared/middlewares/tempUser';
+import AuthMiddleware from '../shared/middlewares/authMiddleware';
 
-type Controllers = {
+type Dependencies = {
+  authMiddleware: AuthMiddleware;
   auth: AuthController;
   album: AlbumController;
   library: LibraryController;
@@ -17,8 +18,8 @@ type Controllers = {
 class App {
   private app = express();
 
-  constructor(private controllers: Controllers) {
-    this.controllers = controllers;
+  constructor(private deps: Dependencies) {
+    this.deps = deps;
 
     this.config();
     this.routes();
@@ -45,19 +46,19 @@ class App {
 
     this.app.use(
       '/auth',
-      this.controllers.auth.router(),
+      this.deps.auth.router(),
     );
 
     this.app.use(
       '/album',
-      TempUserMiddleware.handle,
-      this.controllers.album.router(),
+      this.deps.authMiddleware.handle,
+      this.deps.album.router(),
     );
 
     this.app.use(
       '/library',
-      TempUserMiddleware.handle,
-      this.controllers.library.router(),
+      this.deps.authMiddleware.handle,
+      this.deps.library.router(),
     );
   }
 

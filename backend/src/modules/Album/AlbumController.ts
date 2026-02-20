@@ -49,7 +49,7 @@ class AlbumController {
 
   private details = async (req: Request, res: Response) => {
     const id = z.coerce.number().int().positive().parse(req.params.id);
-    const userId = (req as any).user.id;
+    const userId = (req as any).userId;
 
     const exAlbum = await this.repo.findById(id, userId);
     if (exAlbum) {

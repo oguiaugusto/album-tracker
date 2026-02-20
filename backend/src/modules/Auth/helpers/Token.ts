@@ -15,8 +15,12 @@ class Token {
   }
 
   public static async verifyAccessToken(token: string) {
-    const { payload } = await jwtVerify(token, this.secret);
-    return payload;
+    try {
+      const { payload } = await jwtVerify(token, this.secret);
+      return payload;
+    } catch {
+      return null;
+    }
   }
 
   public static generateToken() {

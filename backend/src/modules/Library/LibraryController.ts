@@ -62,7 +62,7 @@ class LibraryController {
     const library = {
       ...(x.library ?? {}),
       albumId: x.album.id,
-      userId: (req as any).user.id,
+      userId: (req as any).userId,
     };
 
     await this.prisma.$transaction(async (trx) => {
@@ -74,7 +74,7 @@ class LibraryController {
   };
 
   private remove = async (req: Request, res: Response) => {
-    const userId = (req as any).user.id;
+    const userId = (req as any).userId;
     const albumId = z.coerce.number().int().positive().parse(req.params.albumId);
 
     if (!userId || Number.isNaN(albumId)) {
@@ -88,7 +88,7 @@ class LibraryController {
   };
 
   private list = async (req: Request, res: Response) => {
-    const userId = (req as any).user.id;
+    const userId = (req as any).userId;
 
     const q = String(req.query.q || '');
     const sortByParam = String(req.query.sortBy || '');
