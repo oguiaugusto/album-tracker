@@ -20,7 +20,7 @@ model User {
 }
 
 model RefreshToken {
-  id        String   @id @default(uuid())
+  id        String   @id @default(cuid())
   userId    String   @db.VarChar(36)
   tokenHash String   @unique @db.VarChar(64)
   expiresAt DateTime @db.Timestamptz()
