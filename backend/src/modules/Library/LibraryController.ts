@@ -12,11 +12,7 @@ class LibraryController {
     private prisma: PrismaClient,
     private repo: LibraryRepository,
     private albumRepo: AlbumRepository,
-  ) {
-    this.prisma = prisma;
-    this.repo = repo;
-    this.albumRepo = albumRepo;
-  }
+  ) {}
 
   public router() {
     const router = Router();

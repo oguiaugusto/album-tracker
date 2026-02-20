@@ -10,9 +10,7 @@ type Params = {
 };
 
 class LibraryRepository {
-  constructor(private prisma: PrismaClient) {
-    this.prisma = prisma;
-  }
+  constructor(private prisma: PrismaClient) {}
 
   public async upsert(data: LibraryDTO, trx?: TransactionClient) {
     const instance = trx ?? this.prisma;

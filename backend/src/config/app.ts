@@ -19,8 +19,6 @@ class App {
   private app = express();
 
   constructor(private deps: Dependencies) {
-    this.deps = deps;
-
     this.config();
     this.routes();
     this.app.use(ErrorMiddleware.handle);

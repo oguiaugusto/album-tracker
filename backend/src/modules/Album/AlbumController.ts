@@ -14,11 +14,7 @@ const SEARCH_ENDPOINT = '/search/album';
 const DETAILS_ENDPOINT = '/album/';
 
 class AlbumController {
-  constructor(
-    private repo: AlbumRepository,
-  ) {
-    this.repo = repo;
-  }
+  constructor(private repo: AlbumRepository) {}
 
   public router() {
     const router = Router();

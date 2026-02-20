@@ -3,9 +3,7 @@ import { TransactionClient } from '../../../generated/prisma/internal/prismaName
 import { AlbumDTO } from './types';
 
 class AlbumRepository {
-  constructor(private prisma: PrismaClient) {
-    this.prisma = prisma;
-  }
+  constructor(private prisma: PrismaClient) {}
 
   public async upsert(data: AlbumDTO, trx?: TransactionClient) {
     const instance = trx ?? this.prisma;
