@@ -8,17 +8,15 @@ import { dayjsUtc } from '../../shared/utils/dayjsUtc';
 import AuthRepository from './AuthRepository';
 import RequestError from '../../shared/RequestError';
 import Token from './helpers/Token';
+import AuthMiddleware from '../../shared/middlewares/authMiddleware';
 
 const WRONG_CREDENTIALS = 'Email or password is incorrect';
 
 class AuthController {
   constructor(
     private repo: AuthRepository,
-  ) {
-    this.repo = repo;
-  }
-
-  private authRefreshPath = '/auth/refresh';
+    private authMiddleware: AuthMiddleware,
+  ) {}
 
   public router() {
     const router = Router();
@@ -26,6 +24,8 @@ class AuthController {
     router.post('/register', rescue(this.register));
     router.post('/login', rescue(this.login));
     router.post('/refresh', rescue(this.refresh));
+    router.post('/logout', rescue(this.logout));
+    router.post('/logout-all', this.authMiddleware.handle, rescue(this.logoutAll));
 
     return router;
   }
@@ -66,7 +66,6 @@ class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      path: this.authRefreshPath,
     });
 
     return { accessToken };
@@ -120,6 +119,37 @@ class AuthController {
     const { accessToken } = await this.setupTokens(res, stored.userId);
 
     res.status(StatusCodes.OK).json({ accessToken });
+  };
+
+  private logout = async (req: Request, res: Response) => {
+    const refreshToken: string = req.cookies?.refreshToken;
+    console.log('ref:', refreshToken);
+
+    if (refreshToken) {
+      const tokenHash = Token.hashToken(refreshToken);
+      console.log(tokenHash);
+      await this.repo.deleteRefreshToken(tokenHash);
+    }
+
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
+
+    res.status(StatusCodes.OK).send();
+  };
+
+  private logoutAll = async (req: Request, res: Response) => {
+    await this.repo.deleteAllTokens((req as any).userId);
+
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
+
+    res.status(StatusCodes.OK).send();
   };
 }
 

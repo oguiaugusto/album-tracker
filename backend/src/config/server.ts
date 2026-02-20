@@ -24,7 +24,7 @@ function main() {
   const albumRepo = new AlbumRepository(prisma);
   const libraryRepo = new LibraryRepository(prisma);
 
-  const auth = new AuthController(authRepo);
+  const auth = new AuthController(authRepo, authMiddleware);
   const album = new AlbumController(albumRepo);
   const library = new LibraryController(prisma, libraryRepo, albumRepo);
 
