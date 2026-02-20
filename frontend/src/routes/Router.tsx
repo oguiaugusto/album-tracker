@@ -1,0 +1,36 @@
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from './ProtectedRoute';
+import { AppLayout } from '../components/layouts/AppLayout';
+import { AuthLayout } from '../components/layouts/AuthLayout';
+import { Login } from '../pages/Login';
+import { Register } from '../pages/Register';
+import { Search } from '../pages/Search';
+import { Library } from '../pages/Library';
+import { Album } from '../pages/Album';
+import { NotFound } from '../pages/NotFound';
+
+const Router: React.FC = () => {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<Navigate to="/search" replace />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/library" element={<Library />} />
+            <Route path="/album/:id" element={<Album />} />
+          </Route>
+        </Route>
+        <Route path="/not-found" element={<NotFound />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  );
+};
+
+export { Router };
