@@ -1,15 +1,14 @@
-import axios, { AxiosError } from 'axios';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Flip, toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext/AuthContext';
 import { AuthCard } from '../components/AuthCard';
 import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
+import { authWithToast } from '../utils/authWithToast';
 
 const Login: React.FC = () => {
   const navigate = useNavigate();
-  const { setAccessToken } = useAuth();
+  const { setAccessToken, login } = useAuth();
   const [pending, setPending] = useState(false);
 
   const [credentials, setCredentials] = useState({
@@ -23,54 +22,23 @@ const Login: React.FC = () => {
     setCredentials((p) => ({ ...p, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
 
     setPending(true);
     setFieldErrors({});
-    toast.dismiss();
-
-    const toastId = toast.loading('Signing in...', {
-      position: 'top-center',
-      transition: Flip,
-    });
 
     try {
-      const res = await axios.post(
-        import.meta.env.VITE_API_URL + '/auth/login',
-        credentials,
-        { withCredentials: true },
-      );
-
-      setAccessToken(res.data.accessToken);
-
-      toast.update(toastId, {
-        render: 'Welcome back!',
-        type: 'success',
-        autoClose: 3000,
-        isLoading: false,
-        closeOnClick: true,
+      const res = await authWithToast(login(credentials), {
+        loading: 'Signing in...',
+        error: 'Login failed',
       });
 
+      setAccessToken(res.data.accessToken);
       navigate('/');
-    } catch (err: any) {
-      const errorData = (
-        err as AxiosError<{
-          message: string | string[];
-          fields: Record<string, string>;
-        }>
-      ).response?.data;
-
-      if (Object.keys(errorData?.fields || {}).length) {
-        setFieldErrors(errorData!.fields);
-      } else {
-        toast.update(toastId, {
-          type: 'error',
-          render: errorData?.message || 'Login failed',
-          autoClose: 5000,
-          isLoading: false,
-          closeOnClick: true,
-        });
+    } catch (errorData: any) {
+      if (errorData?.fields) {
+        setFieldErrors(errorData.fields);
       }
     } finally {
       setPending(false);

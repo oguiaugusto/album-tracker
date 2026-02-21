@@ -1,3 +1,4 @@
+import type { AxiosRes } from '../../types/misc';
 import { createContext, useContext } from 'react';
 
 type AuthContextType = {
@@ -5,6 +6,12 @@ type AuthContextType = {
   isAuthenticated: boolean;
   loading: boolean;
   setAccessToken: (token: string | null) => void;
+  register: (data: Record<string, string>) => Promise<void>;
+  login: (data: Record<string, string>) => Promise<
+    AxiosRes<{
+      accessToken: string;
+    }>
+  >;
   logout: () => Promise<void>;
 };
 

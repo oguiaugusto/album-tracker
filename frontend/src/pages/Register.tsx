@@ -1,15 +1,16 @@
-import axios, { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { renderToString } from 'react-dom/server';
-import { Flip, toast } from 'react-toastify';
 import { AuthCard } from '../components/AuthCard';
 import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
 import { checkPasswordStrength } from '../utils/checkPasswordStrength';
+import { authWithToast } from '../utils/authWithToast';
+import { useAuth } from '../context/AuthContext/AuthContext';
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [pending, setPending] = useState(false);
 
   const [fields, setFields] = useState({
@@ -39,48 +40,24 @@ const Register: React.FC = () => {
     }
 
     setPending(true);
-    toast.dismiss();
-
-    const toastId = toast.loading('Creating account...', {
-      position: 'top-center',
-      transition: Flip,
-    });
+    setFieldErrors({});
 
     try {
-      await axios.post(import.meta.env.VITE_API_URL + '/auth/register', fields);
-
-      toast.update(toastId, {
-        render: (
+      await authWithToast(register(fields), {
+        loading: 'Creating account...',
+        success: (
           <div>
             <p className="font-bold">Account Created!</p>
             <p>Please, sign in to your account</p>
           </div>
         ),
-        type: 'success',
-        autoClose: 5000,
-        isLoading: false,
-        closeOnClick: true,
+        error: 'Register failed',
       });
 
       navigate('/login');
-    } catch (err: any) {
-      const errorData = (
-        err as AxiosError<{
-          message: string | string[];
-          fields: Record<string, string>;
-        }>
-      ).response?.data;
-
-      if (Object.keys(errorData?.fields || {}).length) {
-        setFieldErrors(errorData!.fields);
-      } else {
-        toast.update(toastId, {
-          type: 'error',
-          render: errorData?.message,
-          autoClose: 5000,
-          isLoading: false,
-          closeOnClick: true,
-        });
+    } catch (errorData: any) {
+      if (errorData?.fields) {
+        setFieldErrors(errorData.fields);
       }
     } finally {
       setPending(false);
