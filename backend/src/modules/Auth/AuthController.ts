@@ -1,7 +1,7 @@
 import z from 'zod';
 import bcrypt from 'bcrypt';
 import rescue from 'express-rescue';
-import { Request, Response, Router } from 'express';
+import { CookieOptions, Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { RefreshTokenDTO } from './types';
 import { dayjsUtc } from '../../shared/utils/dayjsUtc';
@@ -17,6 +17,12 @@ class AuthController {
     private repo: AuthRepository,
     private authMiddleware: AuthMiddleware,
   ) {}
+
+  private refreshTokenCookie: CookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+  };
 
   public router() {
     const router = Router();
@@ -62,11 +68,7 @@ class AuthController {
 
     await this.repo.createRefreshToken(refreshTokenDTO);
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-    });
+    res.cookie('refreshToken', refreshToken, this.refreshTokenCookie);
 
     return { accessToken };
   }
@@ -86,6 +88,8 @@ class AuthController {
     const password = await bcrypt.hash(x.password, salt);
 
     await this.repo.createUser({ ...x, password });
+
+    res.clearCookie('refreshToken', this.refreshTokenCookie);
     res.status(StatusCodes.CREATED).send();
   };
 
@@ -129,11 +133,7 @@ class AuthController {
       await this.repo.deleteRefreshToken(tokenHash);
     }
 
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-    });
+    res.clearCookie('refreshToken', this.refreshTokenCookie);
 
     res.status(StatusCodes.OK).send();
   };
@@ -141,11 +141,7 @@ class AuthController {
   private logoutAll = async (req: Request, res: Response) => {
     await this.repo.deleteAllTokens((req as any).userId);
 
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-    });
+    res.clearCookie('refreshToken', this.refreshTokenCookie);
 
     res.status(StatusCodes.OK).send();
   };

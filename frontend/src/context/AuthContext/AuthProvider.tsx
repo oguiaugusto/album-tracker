@@ -15,18 +15,22 @@ const AuthProvider: React.FC<PropsWithChildren> = ({ children }) => {
     setAccessToken(null);
   };
 
+  const refreshAttempted = useRef(false);
   useEffect(() => {
+    if (refreshAttempted.current) return;
+    refreshAttempted.current = true;
+
     const attemptRefresh = async () => {
       try {
         const res = await axios.post(
-          import.meta.env.VITE_API_URL + '/auth/refresh',
+          VITE_API_URL + '/auth/refresh',
           {},
           { withCredentials: true },
         );
 
         setAccessToken(res.data.accessToken);
       } catch {
-        setAccessToken(null);
+        setAccessToken((prev) => prev ?? null);
       } finally {
         setLoading(false);
       }
