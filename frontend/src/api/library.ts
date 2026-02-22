@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { api } from '.';
 import type { AlbumPublic } from '../types/album';
 import type { Library } from '../types/library';
 import { handleToastError } from '../utils/handleToastError';
@@ -9,15 +9,13 @@ type Params = {
   order: string;
 };
 
-const API_URL = import.meta.env.VITE_API_URL;
-
 const UPSERT_ENDPOINT = '/library/upsert';
 const REMOVE_ENDPOINT = '/library/';
 const LIST_ENDPOINT = '/library/';
 
 async function upsertLibrary(library: Library, album: AlbumPublic) {
   try {
-    await axios.put(API_URL + UPSERT_ENDPOINT, { library, album });
+    await api.put(UPSERT_ENDPOINT, { library, album });
   } catch (err: any) {
     handleToastError(err, 'Error on saving album');
   }
@@ -25,7 +23,7 @@ async function upsertLibrary(library: Library, album: AlbumPublic) {
 
 async function removeLibrary(albumId: number) {
   try {
-    await axios.delete(API_URL + REMOVE_ENDPOINT + albumId);
+    await api.delete(REMOVE_ENDPOINT + albumId);
   } catch (err: any) {
     handleToastError(err, 'Error on removing album');
   }
@@ -33,7 +31,7 @@ async function removeLibrary(albumId: number) {
 
 async function listLibrary(params: Params) {
   try {
-    const { data } = await axios.get<AlbumPublic[]>(API_URL + LIST_ENDPOINT, {
+    const { data } = await api.get<AlbumPublic[]>(LIST_ENDPOINT, {
       params,
     });
     return data;
