@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext/AuthContext';
 import { AuthCard } from '../components/AuthCard';
 import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
-import { authWithToast } from '../utils/authWithToast';
+import { handleAuthErrorToast, loadingAuthToast } from '../utils/authToast';
 
 const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -28,18 +29,16 @@ const Login: React.FC = () => {
     setPending(true);
     setFieldErrors({});
 
+    const toastId = loadingAuthToast('Signing in...');
     try {
-      const res = await authWithToast(login(credentials), {
-        loading: 'Signing in...',
-        error: 'Login failed',
-      });
+      const res = await login(credentials);
 
+      toast.dismiss(toastId);
       setAccessToken(res.data.accessToken);
+
       navigate('/');
-    } catch (errorData: any) {
-      if (errorData?.fields) {
-        setFieldErrors(errorData.fields);
-      }
+    } catch (err: any) {
+      handleAuthErrorToast(err, setFieldErrors, toastId, 'Login failed');
     } finally {
       setPending(false);
     }

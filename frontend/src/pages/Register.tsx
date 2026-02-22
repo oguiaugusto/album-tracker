@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { renderToString } from 'react-dom/server';
+import { toast } from 'react-toastify';
 import { AuthCard } from '../components/AuthCard';
 import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
 import { checkPasswordStrength } from '../utils/checkPasswordStrength';
-import { authWithToast } from '../utils/authWithToast';
 import { useAuth } from '../context/AuthContext/AuthContext';
+import { AUTH_TOAST_OPTIONS, handleAuthErrorToast, loadingAuthToast } from '../utils/authToast';
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
@@ -42,23 +43,24 @@ const Register: React.FC = () => {
     setPending(true);
     setFieldErrors({});
 
+    const toastId = loadingAuthToast('Creating account...');
     try {
-      await authWithToast(register(fields), {
-        loading: 'Creating account...',
-        success: (
+      await register(fields);
+
+      toast.update(toastId, {
+        type: 'success',
+        render: (
           <div>
             <p className="font-bold">Account Created!</p>
             <p>Please, sign in to your account</p>
           </div>
         ),
-        error: 'Register failed',
-      });
+        ...AUTH_TOAST_OPTIONS,
+      })
 
       navigate('/login');
-    } catch (errorData: any) {
-      if (errorData?.fields) {
-        setFieldErrors(errorData.fields);
-      }
+    } catch (err: any) {
+      handleAuthErrorToast(err, setFieldErrors, toastId, 'Register failed');
     } finally {
       setPending(false);
     }
