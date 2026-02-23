@@ -69,6 +69,7 @@ const Search: React.FC = () => {
   return (
     <div className="space-y-6">
       <Input
+        autoFocus
         placeholder="Search any album or artist"
         name="query"
         value={query}

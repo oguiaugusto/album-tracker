@@ -11,7 +11,7 @@ import { Loader } from '../components/Loader';
 import { Input } from '../components/Input';
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumItem } from '../components/AlbumItem';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { AlbumPublic } from '../types/album';
 import { listLibrary } from '../api/library';
 
@@ -246,13 +246,14 @@ const Library: React.FC = () => {
           </select>
           <button
             type="button"
-            title="Reverse"
+            title={`Order: ${reverse ? 'desc' : 'asc'}`}
             className="p-2 rounded-full bg-zinc-800/60 hover:bg-zinc-700/60 ring-1 ring-zinc-800 focus:ring focus:ring-zinc-700/90 transition outline-none"
             onClick={() => setReverse((p) => !p)}
           >
             <ArrowUpDownIcon
               size={20}
               className={`text-zinc-100 transition-transform ${reverse ? 'rotate-180' : ''}`}
+              aria-label={`Order: ${reverse ? 'desc' : 'asc'}`}
             />
           </button>
         </div>
@@ -267,6 +268,17 @@ const Library: React.FC = () => {
         </div>
       </div>
       {viewMode === 'grid' ? renderAlbumGrid() : renderAlbumList()}
+      {!loading && !albums.length ? (
+        <div className="w-full flex flex-col items-center my-10">
+          <p>You haven't added any albums yet.</p>
+          <Link
+            to="/search"
+            className="text-sky-400 hover:underline hover:underline-offset-5 active:text-sky-500"
+          >
+            Start exploring
+          </Link>
+        </div>
+      ) : null}
       {loading ? (
         <div className="w-full flex justify-center my-10">
           <Loader />

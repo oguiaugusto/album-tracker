@@ -40,8 +40,8 @@ const AppLayout: React.FC<Props> = ({ logout }) => {
             />
             <nav className="flex gap-6 text-sm relative">
               {[
-                { to: '/search', label: 'Search' },
                 { to: '/library', label: 'Library' },
+                { to: '/search', label: 'Search' },
               ].map(({ to, label }) => (
                 <NavLink
                   key={to}

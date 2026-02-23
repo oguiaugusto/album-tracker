@@ -10,8 +10,11 @@ import { Search } from '../pages/Search';
 import { Library } from '../pages/Library';
 import { Album } from '../pages/Album';
 import { NotFound } from '../pages/NotFound';
+import { useAuth } from '../context/AuthContext/AuthContext';
 
 const Router: React.FC = () => {
+  const { logout } = useAuth();
+
   return (
     <BrowserRouter>
       <Routes>
@@ -22,8 +25,8 @@ const Router: React.FC = () => {
           </Route>
         </Route>
         <Route element={<ProtectedRoute />}>
-          <Route element={<AppLayout />}>
-            <Route path="/" element={<Navigate to="/search" replace />} />
+          <Route element={<AppLayout logout={logout} />}>
+            <Route path="/" element={<Navigate to="/library" replace />} />
             <Route path="/search" element={<Search />} />
             <Route path="/library" element={<Library />} />
             <Route path="/album/:id" element={<Album />} />

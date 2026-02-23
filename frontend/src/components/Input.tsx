@@ -7,6 +7,7 @@ type Props = {
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
   placeholder?: string;
   leftElement?: React.ReactNode;
+  autoFocus?: boolean;
 };
 
 const Input: React.FC<Props> = (p) => {
@@ -26,6 +27,7 @@ const Input: React.FC<Props> = (p) => {
         value={p.value}
         onChange={p.onChange}
         onKeyDown={p.onKeyDown}
+        autoFocus={p.autoFocus}
       />
       {p.leftElement ? renderLeftElement() : null}
     </div>
