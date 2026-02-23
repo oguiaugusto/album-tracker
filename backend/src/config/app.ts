@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { StatusCodes } from 'http-status-codes';
 import express from 'express';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import ErrorMiddleware from '../shared/middlewares/error';
@@ -27,13 +29,18 @@ class App {
 
   private config() {
     const accessControl: express.RequestHandler = (_req, res, next) => {
-      res.header('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS,PUT,PATCH');
+      res.header(
+        'Access-Control-Allow-Methods',
+        'GET,POST,DELETE,OPTIONS,PUT,PATCH',
+      );
       res.header('Access-Control-Allow-Headers', '*');
       next();
     };
 
     this.app.use(accessControl);
     this.app.use(cors({ origin: process.env.ORIGIN, credentials: true }));
+
+    this.app.use(helmet());
 
     this.app.use(cookieParser());
     this.app.use(express.json({ limit: '6mb' }));
@@ -46,6 +53,12 @@ class App {
 
     this.app.use(
       '/auth',
+      rateLimit({
+        windowMs: 15 * 60 * 1000,
+        max: 10,
+        standardHeaders: true,
+        legacyHeaders: false,
+      }),
       this.deps.auth.router(),
     );
 
