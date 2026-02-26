@@ -47,7 +47,7 @@ const AppLayout: React.FC<Props> = ({ logout }) => {
                   key={to}
                   to={to}
                   className={({ isActive }) =>
-                    `relative pb-1 transition-colors ${
+                    `relative pb-0 transition-colors ${
                       isActive
                         ? 'text-zinc-100'
                         : 'text-zinc-400 hover:text-zinc-200'
