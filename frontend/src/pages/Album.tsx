@@ -84,7 +84,7 @@ const Album: React.FC = () => {
 
   if (loading || !album) {
     return (
-      <div className="w-full">
+      <div className="w-full my-10">
         <Loader />
       </div>
     );

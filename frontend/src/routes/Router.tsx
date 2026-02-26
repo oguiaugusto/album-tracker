@@ -11,6 +11,7 @@ import { Library } from '../pages/Library';
 import { Album } from '../pages/Album';
 import { NotFound } from '../pages/NotFound';
 import { useAuth } from '../context/AuthContext/AuthContext';
+import { Profile } from '../pages/Profile';
 
 const Router: React.FC = () => {
   const { logout } = useAuth();
@@ -30,6 +31,7 @@ const Router: React.FC = () => {
             <Route path="/search" element={<Search />} />
             <Route path="/library" element={<Library />} />
             <Route path="/album/:id" element={<Album />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
         </Route>
         <Route path="/not-found" element={<NotFound />} />
