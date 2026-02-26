@@ -11,6 +11,8 @@ import LibraryController from '../modules/Library/LibraryController';
 import AlbumRepository from '../modules/Album/AlbumRepository';
 import AlbumController from '../modules/Album/AlbumController';
 import AuthMiddleware from '../shared/middlewares/authMiddleware';
+import UserRepository from '../modules/User/UserRepository';
+import UserController from '../modules/User/UserController';
 
 const { DATABASE_URL, PORT = 3001 } = process.env;
  
@@ -21,14 +23,16 @@ function main() {
   const authMiddleware = new AuthMiddleware();
 
   const authRepo = new AuthRepository(prisma);
+  const userRepo = new UserRepository(prisma);
   const albumRepo = new AlbumRepository(prisma);
   const libraryRepo = new LibraryRepository(prisma);
 
   const auth = new AuthController(authRepo, authMiddleware);
+  const user = new UserController(userRepo, libraryRepo);
   const album = new AlbumController(albumRepo);
   const library = new LibraryController(prisma, libraryRepo, albumRepo);
 
-  const app = new App({ authMiddleware, auth, album, library });
+  const app = new App({ authMiddleware, auth, user, album, library });
   app.start(PORT);
 }
 

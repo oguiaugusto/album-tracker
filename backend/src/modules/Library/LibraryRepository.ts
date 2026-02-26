@@ -84,6 +84,12 @@ class LibraryRepository {
       orderBy,
     });
   }
+
+  public async findAllByUserId(userId: string) {
+    return this.prisma.library.findMany({
+      where: { userId },
+    });
+  }
 }
 
 export default LibraryRepository;

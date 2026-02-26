@@ -7,6 +7,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import ErrorMiddleware from '../shared/middlewares/error';
 import AuthController from '../modules/Auth/AuthController';
+import UserController from '../modules/User/UserController';
 import AlbumController from '../modules/Album/AlbumController';
 import LibraryController from '../modules/Library/LibraryController';
 import AuthMiddleware from '../shared/middlewares/authMiddleware';
@@ -14,6 +15,7 @@ import AuthMiddleware from '../shared/middlewares/authMiddleware';
 type Dependencies = {
   authMiddleware: AuthMiddleware;
   auth: AuthController;
+  user: UserController,
   album: AlbumController;
   library: LibraryController;
 };
@@ -58,6 +60,12 @@ class App {
         max: 20,
       }),
       this.deps.auth.router(),
+    );
+
+    this.app.use(
+      '/user',
+      this.deps.authMiddleware.handle,
+      this.deps.user.router(),
     );
 
     this.app.use(
