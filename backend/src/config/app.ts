@@ -55,9 +55,7 @@ class App {
       '/auth',
       rateLimit({
         windowMs: 15 * 60 * 1000,
-        max: 10,
-        standardHeaders: true,
-        legacyHeaders: false,
+        max: 20,
       }),
       this.deps.auth.router(),
     );
