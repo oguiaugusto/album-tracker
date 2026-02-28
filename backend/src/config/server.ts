@@ -13,12 +13,15 @@ import AlbumController from '../modules/Album/AlbumController';
 import AuthMiddleware from '../shared/middlewares/authMiddleware';
 import UserRepository from '../modules/User/UserRepository';
 import UserController from '../modules/User/UserController';
+import Email from '../shared/email/Email';
 
 const { DATABASE_URL, PORT = 3001 } = process.env;
  
 function main() {
   const adapter = new PrismaPg({ connectionString: DATABASE_URL });
   const prisma = new PrismaClient({ adapter });
+
+  const email = new Email();
 
   const authMiddleware = new AuthMiddleware();
 
@@ -27,7 +30,7 @@ function main() {
   const albumRepo = new AlbumRepository(prisma);
   const libraryRepo = new LibraryRepository(prisma);
 
-  const auth = new AuthController(authRepo, authMiddleware);
+  const auth = new AuthController(prisma, authRepo, authMiddleware, email);
   const user = new UserController(userRepo, libraryRepo);
   const album = new AlbumController(albumRepo);
   const library = new LibraryController(prisma, libraryRepo, albumRepo);

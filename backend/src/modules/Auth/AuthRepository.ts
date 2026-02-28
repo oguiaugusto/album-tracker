@@ -1,5 +1,5 @@
 import { PrismaClient } from '../../../generated/prisma/client';
-import { RefreshTokenDTO, UserDTO } from './types';
+import { PasswordResetDTO, RefreshTokenDTO, UserDTO } from './types';
 
 class AuthRepository {
   constructor(private prisma: PrismaClient) {}
@@ -26,6 +26,13 @@ class AuthRepository {
 
   public async deleteAllTokens(userId: string) {
     return this.prisma.refreshToken.deleteMany({ where: { userId } });
+  }
+
+  public async createPasswordReset(data: PasswordResetDTO) {
+    await this.prisma.$transaction([
+      this.prisma.passwordReset.deleteMany({ where: { userId: data.userId } }),
+      this.prisma.passwordReset.create({ data }),
+    ]);
   }
 }
 

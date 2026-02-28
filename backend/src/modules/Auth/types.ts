@@ -9,3 +9,9 @@ export type RefreshTokenDTO = {
   tokenHash: string;
   expiresAt: Date;
 };
+
+export type PasswordResetDTO = {
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+};

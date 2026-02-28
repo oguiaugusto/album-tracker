@@ -3,19 +3,23 @@ import bcrypt from 'bcrypt';
 import rescue from 'express-rescue';
 import { CookieOptions, Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { RefreshTokenDTO } from './types';
+import { PrismaClient } from '../../../generated/prisma/client';
+import { PasswordResetDTO, RefreshTokenDTO } from './types';
 import { dayjsUtc } from '../../shared/utils/dayjsUtc';
 import AuthRepository from './AuthRepository';
 import RequestError from '../../shared/RequestError';
 import Token from './helpers/Token';
 import AuthMiddleware from '../../shared/middlewares/authMiddleware';
+import Email from '../../shared/email/Email';
 
 const WRONG_CREDENTIALS = 'Email or password is incorrect';
 
 class AuthController {
   constructor(
+    private prisma: PrismaClient,
     private repo: AuthRepository,
     private authMiddleware: AuthMiddleware,
+    private email: Email,
   ) {}
 
   private refreshTokenCookie: CookieOptions = {
@@ -30,8 +34,11 @@ class AuthController {
     router.post('/register', rescue(this.register));
     router.post('/login', rescue(this.login));
     router.post('/refresh', rescue(this.refresh));
+
     router.post('/logout', rescue(this.logout));
     router.post('/logout-all', this.authMiddleware.handle, rescue(this.logoutAll));
+
+    router.post('/forgot-password', rescue(this.forgotPassword));
 
     return router;
   }
@@ -46,6 +53,9 @@ class AuthController {
       login: z.object({
         email: z.email(),
         password: z.string().nonempty().max(100),
+      }),
+      forgotPassword: z.object({
+        email: z.email(),
       }),
     };
   }
@@ -144,6 +154,28 @@ class AuthController {
     res.clearCookie('refreshToken', this.refreshTokenCookie);
 
     res.status(StatusCodes.OK).send();
+  };
+
+  private forgotPassword = async (req: Request, res: Response) => {
+    const x = this.schema.forgotPassword.parse(req.body);
+
+    const user = await this.repo.findUserByEmail(x.email);
+
+    if (user) {
+      const token = Token.generateToken();
+      const data: PasswordResetDTO = {
+        userId: user.id,
+        tokenHash: Token.hashToken(token),
+        expiresAt: dayjsUtc.add(30, 'minutes').toDate(),
+      };
+
+      const link = `${process.env.ORIGIN}/reset-password/${token}`;
+
+      await this.repo.createPasswordReset(data);
+      await this.email.sendPasswordResetEmail(x.email, link);
+    }
+
+    res.status(StatusCodes.OK).json({ sent: true });
   };
 }
 
