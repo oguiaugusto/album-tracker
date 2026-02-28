@@ -1,8 +1,9 @@
 import type React from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { Button } from '../components/Button';
 import { useCallback, useEffect, useState } from 'react';
-import { getProfile } from '../api/user';
+import { changeName, getProfile } from '../api/user';
 import type { UserPublic } from '../types/user';
 import { useAuth } from '../context/AuthContext/AuthContext';
 import { Loader } from '../components/Loader';
@@ -25,23 +26,64 @@ const normalizeAvg = (avg: number) => (avg / 2).toFixed(2);
 const Profile: React.FC = () => {
   const { logout } = useAuth();
 
+  const [pending, setPending] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<UserPublic>(DEFAULT_USER);
+
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState(user.name);
 
   const fetchData = useCallback(async () => {
     try {
       const data = await getProfile();
-  
+
       if (!data) {
         await logout();
         return;
       }
-  
+
       setUser(data);
+      setNameDraft(data.name);
     } finally {
       setLoading(false);
     }
   }, [logout]);
+
+  const handleEditName = () => {
+    setNameDraft(user.name);
+    setEditingName(true);
+  };
+
+  const handleNameChangeSubmit = async (e: React.SubmitEvent) => {
+    e.preventDefault();
+
+    if (nameDraft.trim() === user.name) {
+      setEditingName(false);
+      return;
+    }
+
+    setPending(true);
+
+    const toastId = toast.loading('Updating name...');
+    try {
+      const data = await changeName(nameDraft.trim(), toastId);
+
+      if (data) {
+        setUser((p) => ({ ...p, name: data.name }));
+
+        toast.dismiss(toastId);
+        setEditingName(false);
+      }
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const handleNameChangeCancel = () => {
+    setEditingName(false);
+    setNameDraft(user.name);
+  };
 
   useEffect(() => {
     fetchData();
@@ -69,7 +111,46 @@ const Profile: React.FC = () => {
         <div className="space-y-4 text-sm">
           <div>
             <p className="text-zinc-400">Name</p>
-            <p className="text-zinc-100">{user.name}</p>
+            {!editingName ? (
+              <div className="space-x-1">
+                <span className="text-zinc-100">{user.name}</span>
+                <button
+                  className="text-xs text-zinc-400 hover:text-zinc-300"
+                  onClick={handleEditName}
+                >
+                  [Edit]
+                </button>
+              </div>
+            ) : (
+              <form
+                className="w-fit flex items-center"
+                onSubmit={handleNameChangeSubmit}
+              >
+                <input
+                  type="text"
+                  className="px-3 py-1 m-0 text-zinc-100 border rounded-lg border-zinc-800 bg-zinc-950/40 focus:shadow-xs focus:shadow-zinc-700/30 outline-none mr-2"
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  maxLength={100}
+                  required
+                />
+                <button
+                  type="submit"
+                  className="bg-zinc-300 hover:bg-zinc-300/85 disabled:hover:bg-zinc-300 disabled:opacity-70 text-zinc-800 font-semibold rounded-lg px-3 py-1 transition text-sm mr-1"
+                  disabled={pending}
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  className="bg-zinc-600 hover:bg-zinc-600/80 disabled:hover:bg-zinc-600 disabled:opacity-70 text-zinc-300 font-semibold rounded-lg px-3 py-1 transition text-sm"
+                  onClick={handleNameChangeCancel}
+                  disabled={pending}
+                >
+                  Cancel
+                </button>
+              </form>
+            )}
           </div>
           <div>
             <p className="text-zinc-400">Email</p>
@@ -124,7 +205,12 @@ const Profile: React.FC = () => {
           Deleting your account will permanently remove all your saved albums,
           ratings, and data.
         </p>
-        <Button variant="danger" type="button" className="font-semibold">
+        <Button
+          variant="danger"
+          type="button"
+          className="font-semibold"
+          disabled={pending}
+        >
           Delete Account
         </Button>
       </section>
