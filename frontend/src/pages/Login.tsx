@@ -65,7 +65,7 @@ const Login: React.FC = () => {
           name="password"
           value={credentials.password}
           labelLink={{
-            to: '/password-recovery',
+            to: '/forgot-password',
             text: 'Forgot your password?',
           }}
           onChange={handleChange}

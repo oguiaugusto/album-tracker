@@ -6,6 +6,7 @@ import { AppLayout } from '../components/layouts/AppLayout';
 import { AuthLayout } from '../components/layouts/AuthLayout';
 import { Login } from '../pages/Login';
 import { Register } from '../pages/Register';
+import { ForgotPassword } from '../pages/ForgotPassword';
 import { Search } from '../pages/Search';
 import { Library } from '../pages/Library';
 import { Album } from '../pages/Album';
@@ -23,6 +24,7 @@ const Router: React.FC = () => {
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
           </Route>
         </Route>
         <Route element={<ProtectedRoute />}>

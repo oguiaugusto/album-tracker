@@ -13,6 +13,11 @@ type AuthContextType = {
     }>
   >;
   logout: () => Promise<void>;
+  forgotPassword: (email: string) => Promise<
+    AxiosRes<{
+      sent: boolean;
+    }>
+  >;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
