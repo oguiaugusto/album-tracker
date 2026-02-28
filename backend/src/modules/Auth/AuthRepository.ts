@@ -1,4 +1,5 @@
 import { PrismaClient } from '../../../generated/prisma/client';
+import { TransactionClient } from '../../../generated/prisma/internal/prismaNamespace';
 import { PasswordResetDTO, RefreshTokenDTO, UserDTO } from './types';
 
 class AuthRepository {
@@ -14,6 +15,11 @@ class AuthRepository {
 
   public async findUserByEmail(email: string) {
     return this.prisma.user.findUnique({ where: { email } });
+  }
+
+  public async updateUser(id: string, data: Partial<UserDTO>, trx?: TransactionClient) {
+    const instance = trx ?? this.prisma;
+    return instance.user.update({ where: { id }, data });
   }
   
   public async findRefreshToken(tokenHash: string) {
@@ -33,6 +39,15 @@ class AuthRepository {
       this.prisma.passwordReset.deleteMany({ where: { userId: data.userId } }),
       this.prisma.passwordReset.create({ data }),
     ]);
+  }
+
+  public async findPasswordReset(tokenHash: string) {
+    return this.prisma.passwordReset.findUnique({ where: { tokenHash } });
+  }
+
+  public async deletePasswordReset(tokenHash: string, trx?: TransactionClient) {
+    const instance = trx ?? this.prisma;
+    return instance.passwordReset.deleteMany({ where: { tokenHash } });
   }
 }
 

@@ -39,6 +39,7 @@ class AuthController {
     router.post('/logout-all', this.authMiddleware.handle, rescue(this.logoutAll));
 
     router.post('/forgot-password', rescue(this.forgotPassword));
+    router.patch('/reset-password', rescue(this.resetPassword));
 
     return router;
   }
@@ -56,6 +57,10 @@ class AuthController {
       }),
       forgotPassword: z.object({
         email: z.email(),
+      }),
+      resetPassword: z.object({
+        token: z.string(),
+        password: z.string().min(8).max(100),
       }),
     };
   }
@@ -176,6 +181,38 @@ class AuthController {
     }
 
     res.status(StatusCodes.OK).json({ sent: true });
+  };
+
+  private resetPassword = async (req: Request, res: Response) => {
+    const x = this.schema.resetPassword.parse(req.body);
+
+    const tokenHash = Token.hashToken(x.token);
+    const passwordReset = await this.repo.findPasswordReset(tokenHash);
+
+    if (!passwordReset) {
+      throw new RequestError(
+        StatusCodes.BAD_REQUEST,
+        'The password reset link is invalid. Please request a new one',
+      );
+    }
+
+    if (dayjsUtc.isAfter(passwordReset.expiresAt)) {
+      throw new RequestError(
+        StatusCodes.BAD_REQUEST,
+        'The password reset link has expired. Please request a new one',
+      );
+    }
+
+    const salt = await bcrypt.genSalt(11);
+    const password = await bcrypt.hash(x.password, salt);
+
+    await this.prisma.$transaction(async (trx) => {
+      await this.repo.updateUser(passwordReset.userId, { password }, trx);
+      await this.repo.deletePasswordReset(tokenHash, trx);
+    });
+    
+
+    res.status(StatusCodes.OK).json({ success: true });
   };
 }
 
