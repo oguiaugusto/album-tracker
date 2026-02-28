@@ -18,6 +18,11 @@ type AuthContextType = {
       sent: boolean;
     }>
   >;
+  resetPassword: (data: Record<string, string>) => Promise<
+    AxiosRes<{
+      success: boolean;
+    }>
+  >;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);

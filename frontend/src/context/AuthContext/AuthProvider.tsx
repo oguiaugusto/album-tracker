@@ -13,6 +13,7 @@ const LOGIN_ENDPOINT = '/auth/login';
 const LOGOUT_ENDPOINT = '/auth/logout';
 const REFRESH_ENDPOINT = '/auth/refresh';
 const FORGOT_PASSWORD_ENDPOINT = '/auth/forgot-password';
+const RESET_PASSWORD_ENDPOINT = '/auth/reset-password';
 
 const AuthProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -35,6 +36,10 @@ const AuthProvider: React.FC<PropsWithChildren> = ({ children }) => {
     return cleanApi.post<{ sent: boolean }>(FORGOT_PASSWORD_ENDPOINT, {
       email,
     });
+  };
+
+  const resetPassword = async (data: Record<string, string>) => {
+    return cleanApi.patch<{ success: boolean }>(RESET_PASSWORD_ENDPOINT, data);
   };
 
   const logoutRef = useRef(logout);
@@ -128,6 +133,7 @@ const AuthProvider: React.FC<PropsWithChildren> = ({ children }) => {
         login,
         logout,
         forgotPassword,
+        resetPassword,
       }}
     >
       {children}
