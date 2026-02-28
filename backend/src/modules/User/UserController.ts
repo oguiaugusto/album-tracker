@@ -1,5 +1,6 @@
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
+import z from 'zod';
 import rescue from 'express-rescue';
 import UserRepository from './UserRepository';
 import LibraryRepository from '../Library/LibraryRepository';
@@ -13,8 +14,17 @@ class UserController {
     const router = Router();
 
     router.get('/me', rescue(this.findUserPublic));
+    router.patch('/change-name', rescue(this.changeName));
 
     return router;
+  }
+  
+  private get schema() {
+    return {
+      changeName: z.object({
+        name: z.string().nonempty().max(50),
+      }),
+    };
   }
 
   private findUserPublic = async (req: Request, res: Response) => {
@@ -74,6 +84,15 @@ class UserController {
     };
 
     res.status(StatusCodes.OK).json(userPublic);
+  };
+
+  private changeName = async (req: Request, res: Response) => {
+    const id = (req as any).userId;
+
+    const x = this.schema.changeName.parse(req.body);
+    await this.repo.updateUser(id, { name: x.name });
+
+    res.status(StatusCodes.OK).json({ name: x.name });
   };
 }
 
