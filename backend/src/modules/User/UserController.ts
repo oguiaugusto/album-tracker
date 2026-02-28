@@ -57,7 +57,6 @@ class UserController {
       id: user.id,
       email: user.email,
       name: user.name,
-      emailConfirmed: false, /* hard-coded, change later */
       activity: {
         albumsSaved: libraries.length,
         ratings: {

@@ -11,7 +11,6 @@ const DEFAULT_USER: UserPublic = {
   id: '',
   email: '',
   name: '',
-  emailConfirmed: false,
   activity: {
     albumsSaved: 0,
     ratings: {
@@ -74,22 +73,7 @@ const Profile: React.FC = () => {
           </div>
           <div>
             <p className="text-zinc-400">Email</p>
-            <div className="flex items-center gap-3">
-              <p className="text-zinc-100">{user.email}</p>
-              <span
-                className={`text-xs px-2 py-1 rounded ${user.emailConfirmed ? 'bg-emerald-600/20 text-emerald-400' : 'bg-red-600/20 text-red-400'}`}
-              >
-                {user.emailConfirmed ? 'Verified' : 'Unverified'}
-              </span>
-              {!user.emailConfirmed ? (
-                <Link
-                  to="/verify-email"
-                  className="text-sm text-zinc-300 hover:text-zinc-100 underline underline-offset-4"
-                >
-                  Verify now
-                </Link>
-              ) : null}
-            </div>
+            <p className="text-zinc-100">{user.email}</p>
           </div>
         </div>
         <div className="pt-4 border-t border-zinc-700">
