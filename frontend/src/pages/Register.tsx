@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { renderToString } from 'react-dom/server';
 import { toast } from 'react-toastify';
 import { AuthCard } from '../components/AuthCard';
 import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
-import { checkPasswordStrength } from '../utils/checkPasswordStrength';
 import { useAuth } from '../context/AuthContext/AuthContext';
-import { AUTH_TOAST_OPTIONS, handleAuthErrorToast, loadingAuthToast } from '../utils/authToast';
+import { usePasswordInput } from '../hooks/usePasswordInput';
+import {
+  AUTH_TOAST_OPTIONS,
+  handleAuthErrorToast,
+  loadingAuthToast,
+} from '../utils/authToast';
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
@@ -20,14 +23,18 @@ const Register: React.FC = () => {
     password: '',
   });
 
-  const [isPasswordValid, setIsPasswordValid] = useState(false);
-  const [passwordScore, setPasswordScore] = useState(0);
-
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFields((p) => ({ ...p, [e.target.name]: e.target.value }));
   };
+
+  const { isPasswordValid, renderPasswordInput } = usePasswordInput({
+    value: fields.password,
+    fieldError: fieldErrors.password ?? '',
+    pending,
+    handleChange,
+  });
 
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
@@ -56,7 +63,7 @@ const Register: React.FC = () => {
           </div>
         ),
         ...AUTH_TOAST_OPTIONS,
-      })
+      });
 
       navigate('/login');
     } catch (err: any) {
@@ -65,35 +72,6 @@ const Register: React.FC = () => {
       setPending(false);
     }
   };
-
-  const getPasswordStrengthColour = (score: number) => {
-    if (score < 3) return 'bg-red-500';
-    if (score >= 3 && score < 5) return 'bg-orange-400';
-    return 'bg-green-500';
-  };
-
-  const passwordTooltip = () => (
-    <div>
-      <p className="font-bold">Password must:</p>
-      <ul className="list-disc pl-4">
-        <li>Be at least 8 characters</li>
-        <li>Include at least one letter</li>
-        <li>Include at least one number</li>
-      </ul>
-      <p className="font-bold mt-1">For a stronger password:</p>
-      <ul className="list-disc pl-4">
-        <li>Mix uppercase and lowercase</li>
-        <li>Add special characters</li>
-      </ul>
-    </div>
-  );
-
-  useEffect(() => {
-    const [isValid, score] = checkPasswordStrength(fields.password);
-
-    setIsPasswordValid(isValid);
-    setPasswordScore(score);
-  }, [fields.password]);
 
   return (
     <AuthCard title="Create your account">
@@ -122,32 +100,7 @@ const Register: React.FC = () => {
           autoCompleteOff
           required
         />
-        <div className="flex flex-col items-stretch">
-          <AuthInput
-            label="Password"
-            type="password"
-            placeholder="••••••••"
-            name="password"
-            value={fields.password}
-            onChange={handleChange}
-            errorMessage={fieldErrors.password}
-            disabled={pending}
-            tooltipHTML={renderToString(passwordTooltip())}
-            min={8}
-            max={30}
-            passwordToggle
-            autoCompleteOff
-            required
-          />
-          <div className="grid grid-cols-5 gap-2 mt-3 mx-1">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={`password-strength-step-${i}`}
-                className={`h-[5px] ${i < passwordScore ? getPasswordStrengthColour(passwordScore) : 'bg-zinc-700/50'}`}
-              ></div>
-            ))}
-          </div>
-        </div>
+        {renderPasswordInput()}
         <Button
           type="submit"
           className="w-full mt-4 font-extrabold py-3"
