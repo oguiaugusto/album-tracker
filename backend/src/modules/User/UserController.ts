@@ -1,6 +1,7 @@
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import z from 'zod';
+import bcrypt from 'bcrypt';
 import rescue from 'express-rescue';
 import UserRepository from './UserRepository';
 import LibraryRepository from '../Library/LibraryRepository';
@@ -15,6 +16,7 @@ class UserController {
 
     router.get('/me', rescue(this.findUserPublic));
     router.patch('/change-name', rescue(this.changeName));
+    router.patch('/change-password', rescue(this.changePassword));
 
     return router;
   }
@@ -23,6 +25,10 @@ class UserController {
     return {
       changeName: z.object({
         name: z.string().nonempty().max(50),
+      }),
+      changePassword: z.object({
+        oldPassword: z.string().nonempty().max(50),
+        newPassword: z.string().nonempty().max(100),
       }),
     };
   }
@@ -93,6 +99,27 @@ class UserController {
     await this.repo.updateUser(id, { name: x.name });
 
     res.status(StatusCodes.OK).json({ name: x.name });
+  };
+
+  private changePassword = async (req: Request, res: Response) => {
+    const id = (req as any).userId;
+
+    const x = this.schema.changePassword.parse(req.body);
+    const user = await this.repo.findUser(id);
+
+    const matchingPassword = await bcrypt.compare(x.oldPassword, user?.password || '');
+    if (!matchingPassword) {
+      throw new RequestError(
+        StatusCodes.BAD_REQUEST,
+        'Current Password is incorrect',
+      );
+    }
+
+    const salt = await bcrypt.genSalt(11);
+    const password = await bcrypt.hash(x.newPassword, salt);
+
+    await this.repo.updateUser(id, { password });
+    res.status(StatusCodes.OK).json({ success: true });
   };
 }
 
