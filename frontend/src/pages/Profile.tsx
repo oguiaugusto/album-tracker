@@ -1,5 +1,4 @@
 import type React from 'react';
-import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Button } from '../components/Button';
 import { useCallback, useEffect, useState } from 'react';
@@ -7,6 +6,7 @@ import { changeName, getProfile } from '../api/user';
 import type { UserPublic } from '../types/user';
 import { useAuth } from '../context/AuthContext/AuthContext';
 import { Loader } from '../components/Loader';
+import { ChangePasswordDialog } from '../components/ChangePasswordDialog';
 
 const DEFAULT_USER: UserPublic = {
   id: '',
@@ -158,12 +158,7 @@ const Profile: React.FC = () => {
           </div>
         </div>
         <div className="pt-4 border-t border-zinc-700">
-          <Link
-            to="/change-password"
-            className="text-sm text-zinc-300 hover:text-zinc-100 underline underline-offset-4"
-          >
-            Change password
-          </Link>
+          <ChangePasswordDialog cancelChangeName={handleNameChangeCancel} />
         </div>
       </section>
       <section className="bg-zinc-800/60 border border-zinc-700/50 rounded-lg p-6 space-y-6">

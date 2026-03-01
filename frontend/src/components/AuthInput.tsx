@@ -11,6 +11,7 @@ type Props = {
   onChange: React.ChangeEventHandler<HTMLInputElement>;
   placeholder?: string;
   autoCompleteOff?: boolean;
+  autoComplete?: React.HTMLInputAutoCompleteAttribute;
   required?: boolean;
   disabled?: boolean;
   min?: number;
@@ -19,6 +20,7 @@ type Props = {
   errorMessage?: string;
   tooltipHTML?: string;
   labelLink?: { to: string; text: string };
+  bgAndBorder?: string;
 };
 
 const AuthInput: React.FC<Props> = (p) => {
@@ -37,6 +39,10 @@ const AuthInput: React.FC<Props> = (p) => {
       )}
     </button>
   );
+
+  const bgAndBorder =
+    p.bgAndBorder ??
+    'bg-zinc-900 border-zinc-700/50 focus:shadow-zinc-700/50 disabled:bg-zinc-900/20';
 
   return (
     <div className="flex flex-col">
@@ -77,9 +83,11 @@ const AuthInput: React.FC<Props> = (p) => {
           type={
             p.passwordToggle ? (showPassword ? 'text' : 'password') : p.type
           }
-          className={`w-full px-4 py-3 text-zinc-100 rounded-lg bg-zinc-900 border border-zinc-700/50 focus:outline-none focus:shadow-sm focus:shadow-zinc-700/50 disabled:bg-zinc-900/20 disabled:text-zinc-400 transition${p.passwordToggle ? ' pr-12' : ''}`}
+          className={`w-full px-4 py-3 text-zinc-100 rounded-lg border focus:outline-none focus:shadow-sm disabled:text-zinc-400 transition ${bgAndBorder}${p.passwordToggle ? ' pr-12' : ''}`}
           aria-autocomplete={p.autoCompleteOff ? 'none' : undefined}
-          autoComplete={p.autoCompleteOff ? 'new-password' : undefined}
+          autoComplete={
+            (p.autoComplete ?? p.autoCompleteOff) ? 'new-password' : undefined
+          }
           placeholder={p.placeholder}
           name={p.name}
           value={p.value}

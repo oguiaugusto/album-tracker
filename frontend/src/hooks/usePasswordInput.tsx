@@ -5,9 +5,12 @@ import { AuthInput } from '../components/AuthInput';
 
 type Props = {
   value: string;
-  label?: string;
   fieldError: string;
   pending: boolean;
+  autoCompleteOff?: boolean;
+  label?: string;
+  name?: string;
+  bgAndBorder?: string;
   handleChange: React.ChangeEventHandler<HTMLInputElement, Element>;
 };
 
@@ -50,10 +53,11 @@ function usePasswordInput(p: Props) {
         label={p.label ?? 'Password'}
         type="password"
         placeholder="••••••••"
-        name="password"
+        name={p.name ?? 'password'}
         value={p.value}
         onChange={p.handleChange}
         errorMessage={p.fieldError}
+        bgAndBorder={p.bgAndBorder}
         disabled={p.pending}
         tooltipHTML={renderToString(passwordTooltip())}
         min={8}

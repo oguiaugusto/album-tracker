@@ -5,6 +5,7 @@ import { handleToastError } from '../utils/handleToastError';
 
 const PROFILE_ENDPOINT = '/user/me';
 const CHANGE_NAME_ENDPOINT = '/user/change-name';
+const CHANGE_PASSWORD_ENDPOINT = '/user/change-password';
 
 async function getProfile() {
   try {
@@ -26,4 +27,9 @@ async function changeName(name: string, toastId: Id) {
   }
 }
 
-export { getProfile, changeName };
+async function changePassword(body: Record<string, any>) {
+  const { data } = await api.patch<{ success: boolean }>(CHANGE_PASSWORD_ENDPOINT, body);
+  return data;
+}
+
+export { getProfile, changeName, changePassword };
