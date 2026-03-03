@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node backend/dist/backend/src/config/server.js",
-    "build": "cd frontend && npm run build && cd ../backend && npm run build"
+    "build": "cd frontend && pnpm install && npm run build && cd ../backend && pnpm install && npm run build"
   },
   "keywords": [],
   "author": "",
