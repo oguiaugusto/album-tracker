@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { StatusCodes } from 'http-status-codes';
+import path from 'path';
 import express from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -23,6 +24,7 @@ type Dependencies = {
 };
 
 class App {
+  private appPath = path.join(process.cwd(), 'client');
   private app = express();
 
   constructor(private deps: Dependencies) {
@@ -42,21 +44,39 @@ class App {
     };
 
     this.app.use(accessControl);
-    this.app.use(cors({ origin: process.env.ORIGIN, credentials: true }));
 
-    this.app.use(helmet());
+    if (process.env.NODE_ENV === 'production') {
+      console.log('Serving static frontend...');
+      this.app.use(express.static(this.appPath));
+
+      this.app.use(
+        helmet({
+          contentSecurityPolicy: {
+            directives: {
+              defaultSrc: ["'self'"],
+              scriptSrc: ["'self'"],
+              styleSrc: ["'self'", "'unsafe-inline'"],
+              imgSrc: ["'self'", 'data:', 'https://cdn-images.dzcdn.net'],
+              connectSrc: ["'self'"],
+            },
+          },
+        }),
+      );
+    } else {
+      this.app.use(cors({ origin: process.env.ORIGIN, credentials: true }));
+    }
 
     this.app.use(cookieParser());
     this.app.use(express.json({ limit: '6mb' }));
   }
 
   private routes() {
-    this.app.get('/', (_, res) => {
+    this.app.get('/api', (_, res) => {
       res.status(StatusCodes.OK).json({ message: 'Online!' });
     });
 
     this.app.use(
-      '/auth',
+      '/api/auth',
       rateLimit({
         windowMs: 15 * 60 * 1000,
         max: 20,
@@ -65,22 +85,28 @@ class App {
     );
 
     this.app.use(
-      '/user',
+      '/api/user',
       this.deps.authMiddleware.handle,
       this.deps.user.router(),
     );
 
     this.app.use(
-      '/album',
+      '/api/album',
       this.deps.authMiddleware.handle,
       this.deps.album.router(),
     );
 
     this.app.use(
-      '/library',
+      '/api/library',
       this.deps.authMiddleware.handle,
       this.deps.library.router(),
     );
+
+    if (process.env.NODE_ENV === 'production') {
+      this.app.get(/^\/(?!api).*/, (_, res) => {
+        res.sendFile(path.join(this.appPath, 'index.html'));
+      });
+    }
   }
 
   public start(PORT: string | number) {
