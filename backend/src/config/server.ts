@@ -14,6 +14,7 @@ import AuthMiddleware from '../shared/middlewares/authMiddleware';
 import UserRepository from '../modules/User/UserRepository';
 import UserController from '../modules/User/UserController';
 import Email from '../shared/email/Email';
+import Scheduler from '../shared/utils/Scheduler';
 
 const { DATABASE_URL, PORT = 3001 } = process.env;
  
@@ -35,7 +36,9 @@ function main() {
   const album = new AlbumController(albumRepo);
   const library = new LibraryController(prisma, libraryRepo, albumRepo);
 
-  const app = new App({ authMiddleware, auth, user, album, library });
+  const scheduler = new Scheduler(prisma);
+
+  const app = new App({ authMiddleware, auth, user, album, library, scheduler });
   app.start(PORT);
 }
 

@@ -11,6 +11,7 @@ import UserController from '../modules/User/UserController';
 import AlbumController from '../modules/Album/AlbumController';
 import LibraryController from '../modules/Library/LibraryController';
 import AuthMiddleware from '../shared/middlewares/authMiddleware';
+import Scheduler from '../shared/utils/Scheduler';
 
 type Dependencies = {
   authMiddleware: AuthMiddleware;
@@ -18,6 +19,7 @@ type Dependencies = {
   user: UserController,
   album: AlbumController;
   library: LibraryController;
+  scheduler: Scheduler;
 };
 
 class App {
@@ -92,6 +94,8 @@ class App {
     if (invalidEnvVars) {
       throw new Error('Environment variables not properly configured');
     }
+
+    this.deps.scheduler.start();
 
     return this.app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
