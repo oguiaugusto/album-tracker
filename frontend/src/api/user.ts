@@ -6,6 +6,7 @@ import { handleToastError } from '../utils/handleToastError';
 const PROFILE_ENDPOINT = '/user/me';
 const CHANGE_NAME_ENDPOINT = '/user/change-name';
 const CHANGE_PASSWORD_ENDPOINT = '/user/change-password';
+const DELETE_ACCOUNT_ENDPOINT = '/user/delete-account';
 
 async function getProfile() {
   try {
@@ -32,4 +33,14 @@ async function changePassword(body: Record<string, any>) {
   return data;
 }
 
-export { getProfile, changeName, changePassword };
+async function deleteAccount(toastId: Id) {
+  try {
+    const { data } = await api.delete<{ success: boolean }>(DELETE_ACCOUNT_ENDPOINT);
+    return data;
+  } catch (err: any) {
+    handleToastError(err, 'Error deleting account', toastId)
+    return null;
+  }
+}
+
+export { getProfile, changeName, changePassword, deleteAccount };

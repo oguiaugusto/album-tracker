@@ -28,7 +28,7 @@ const ChangePasswordDialog: React.FC<Props> = ({ cancelChangeName }) => {
   };
 
   const inputBgAndBorder =
-    'bg-zinc-950/40 border-zinc-800 focus:shadow-zinc-700/30 ';
+    'bg-zinc-950/40 border-zinc-800 focus:shadow-zinc-700/30';
 
   const { isPasswordValid, renderPasswordInput } = usePasswordInput({
     value: fields.newPassword,
@@ -126,7 +126,7 @@ const ChangePasswordDialog: React.FC<Props> = ({ cancelChangeName }) => {
         <Dialog.Footer className="w-full flex justify-end gap-2">
           <Button
             variant="secondary-light"
-            className="rounded-lg bg-zinc-700 px-3 py-2 text-sm text-zinc-100 hover:bg-zinc-600/80"
+            className="rounded-lg px-3 py-2 text-sm text-zinc-100 font-bold"
             onClick={closeDialog}
           >
             Cancel
@@ -134,7 +134,7 @@ const ChangePasswordDialog: React.FC<Props> = ({ cancelChangeName }) => {
           <Button
             type="submit"
             variant="primary"
-            className="rounded-lg bg-yellow-600 px-3 py-2 text-sm text-zinc-100 hover:bg-yellow-600/90"
+            className="rounded-lg px-3 py-2 text-sm text-zinc-100 font-bold"
           >
             Save
           </Button>
