@@ -40,7 +40,7 @@ class LibraryController {
           cover: z.string(),
           genre: z.string(),
           releaseYear: z.number(),
-          originalYear: z.number().optional(),
+          originalYear: z.number().optional().nullable(),
           tracks: z.array(
             z.object({
               id: z.number(),

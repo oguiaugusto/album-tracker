@@ -7,7 +7,7 @@ export type AlbumPublic = {
   title: string;
   cover: string;
   releaseYear: number;
-  originalYear?: number;
+  originalYear?: number | null;
   genre: string;
   tracks?: {
     id: number;
