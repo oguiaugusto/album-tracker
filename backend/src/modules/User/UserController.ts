@@ -17,6 +17,7 @@ class UserController {
     router.get('/me', rescue(this.findUserPublic));
     router.patch('/change-name', rescue(this.changeName));
     router.patch('/change-password', rescue(this.changePassword));
+    router.delete('/delete-account', rescue(this.deleteAccount));
 
     return router;
   }
@@ -119,6 +120,14 @@ class UserController {
     const password = await bcrypt.hash(x.newPassword, salt);
 
     await this.repo.updateUser(id, { password });
+    res.status(StatusCodes.OK).json({ success: true });
+  };
+
+  private deleteAccount = async (req: Request, res: Response) => {
+    const id = (req as any).userId;
+
+    await this.repo.deleteUser(id);
+
     res.status(StatusCodes.OK).json({ success: true });
   };
 }

@@ -11,6 +11,10 @@ class UserRepository {
   public async updateUser(id: string, data: Partial<UserDTO>) {
     return this.prisma.user.update({ where: { id }, data });
   }
+
+  public async deleteUser(id: string) {
+    return this.prisma.user.delete({ where: { id } });
+  }
 }
 
 export default UserRepository;
