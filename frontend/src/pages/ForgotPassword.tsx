@@ -6,8 +6,10 @@ import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
 import { useAuth } from '../context/AuthContext/AuthContext';
 import { handleAuthErrorToast, loadingAuthToast } from '../utils/authToast';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const ForgotPassword: React.FC = () => {
+  usePageTitle('Forgot your password?');
   const { forgotPassword } = useAuth();
 
   const [sent, setSent] = useState(false);

@@ -6,8 +6,11 @@ import { AuthCard } from '../components/AuthCard';
 import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
 import { handleAuthErrorToast, loadingAuthToast } from '../utils/authToast';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const Login: React.FC = () => {
+  usePageTitle('Sign in to your account');
+
   const navigate = useNavigate();
   const { setAccessToken, login } = useAuth();
   const [pending, setPending] = useState(false);

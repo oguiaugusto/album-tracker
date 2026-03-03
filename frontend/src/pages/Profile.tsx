@@ -7,6 +7,7 @@ import type { UserPublic } from '../types/user';
 import { useAuth } from '../context/AuthContext/AuthContext';
 import { Loader } from '../components/Loader';
 import { ChangePasswordDialog } from '../components/ChangePasswordDialog';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const DEFAULT_USER: UserPublic = {
   id: '',
@@ -33,6 +34,8 @@ const Profile: React.FC = () => {
 
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(user.name);
+
+  usePageTitle(user.name ? `${user.name}'s Profile` : null);
 
   const fetchData = useCallback(async () => {
     try {

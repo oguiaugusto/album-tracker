@@ -6,6 +6,7 @@ import { searchAlbums } from '../api/album';
 import { Loader } from '../components/Loader';
 import { useSearchParams } from 'react-router-dom';
 import { Input } from '../components/Input';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const Search: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -15,6 +16,8 @@ const Search: React.FC = () => {
 
   const [albums, setAlbums] = useState<AlbumSearch[]>([]);
   const [loading, setLoading] = useState(false);
+
+  usePageTitle(lastQuery?.trim() ? `Search: ${lastQuery}` : 'Search');
 
   const reqId = useRef(0);
 

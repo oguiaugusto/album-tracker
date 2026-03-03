@@ -1,8 +1,10 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext/AuthContext';
 import { Link, Navigate } from 'react-router-dom';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const NotFound: React.FC = () => {
+  usePageTitle('Page not found');
   const { accessToken, loading } = useAuth();
 
   if (!accessToken && !loading) {

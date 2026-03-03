@@ -6,6 +6,7 @@ import { Loader } from '../components/Loader';
 import { RatingStars } from '../components/RatingStars';
 import { ReviewDialog } from '../components/ReviewDialog';
 import { removeLibrary, upsertLibrary } from '../api/library';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -17,6 +18,8 @@ const Album: React.FC = () => {
   const [albumReview, setAlbumReview] = useState('');
   const [albumRating, setAlbumRating] = useState(0);
   const [trackRatings, setTrackRatings] = useState<Record<number, number>>({});
+
+  usePageTitle(album ? `${album.title} – ${album.artist}` : null);
 
   const saveTimeout = useRef<number | null>(null);
 

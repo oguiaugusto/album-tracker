@@ -7,8 +7,10 @@ import { Button } from '../components/Button';
 import { usePasswordInput } from '../hooks/usePasswordInput';
 import { useAuth } from '../context/AuthContext/AuthContext';
 import { handleAuthErrorToast, loadingAuthToast } from '../utils/authToast';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const ResetPassword: React.FC = () => {
+  usePageTitle('Reset your password');
   const navigate = useNavigate();
 
   const { token } = useParams();

@@ -11,8 +11,11 @@ import {
   handleAuthErrorToast,
   loadingAuthToast,
 } from '../utils/authToast';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const Register: React.FC = () => {
+  usePageTitle('Create your account');
+
   const navigate = useNavigate();
   const { register } = useAuth();
   const [pending, setPending] = useState(false);

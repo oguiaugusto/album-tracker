@@ -14,6 +14,7 @@ import { AlbumItem } from '../components/AlbumItem';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { AlbumPublic } from '../types/album';
 import { listLibrary } from '../api/library';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type SortField = keyof typeof SORT_FIELDS;
 type ViewMode = 'grid' | 'list';
@@ -28,6 +29,7 @@ const SORT_FIELDS: Record<string, string> = {
 };
 
 const Library: React.FC = () => {
+  usePageTitle('Library');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const getInitialParam = (
