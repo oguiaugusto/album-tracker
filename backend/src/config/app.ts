@@ -49,15 +49,19 @@ class App {
       console.log('Serving static frontend...');
       this.app.use(express.static(this.clientPath));
 
+      const defaultDirectives = { ...helmet.contentSecurityPolicy.getDefaultDirectives() };
+      delete defaultDirectives['img-src'];
+      delete defaultDirectives['style-src'];
+      delete defaultDirectives['font-src'];
+
       this.app.use(
         helmet({
           contentSecurityPolicy: {
             directives: {
-              defaultSrc: ["'self'"],
-              scriptSrc: ["'self'"],
-              styleSrc: ["'self'", "'unsafe-inline'"],
+              ...defaultDirectives,
               imgSrc: ["'self'", 'data:', 'https://cdn-images.dzcdn.net'],
-              connectSrc: ["'self'"],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+              fontSrc: ["'self'", 'https://fonts.gstatic.com'],
             },
           },
         }),
