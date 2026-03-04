@@ -24,7 +24,7 @@ type Dependencies = {
 };
 
 class App {
-  private appPath = path.join(process.cwd(), 'client');
+  private appPath = path.join(process.cwd(), 'backend', 'client');
   private app = express();
 
   constructor(private deps: Dependencies) {
