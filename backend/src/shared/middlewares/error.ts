@@ -22,7 +22,7 @@ class ErrorMiddleware {
       message = err.message;
     }
 
-    // console.log(err);
+    console.log(err);
 
     return res.status(status).json({ message, fields });
   };
