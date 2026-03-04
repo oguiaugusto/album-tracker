@@ -5,10 +5,13 @@
   "main": "index.js",
   "scripts": {
     "start": "node backend/dist/backend/src/config/server.js",
-    "build": "cd frontend && pnpm install && npm run build && cd ../backend && pnpm install && pnpm prisma generate && npm run build"
+    "build": "pnpm install && cd frontend && pnpm install && dotenv -e ../.env -- pnpm run build && cd ../backend && pnpm install && pnpm prisma generate && pnpm run build"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.28.1"
+  "packageManager": "pnpm@10.28.1",
+  "dependencies": {
+    "dotenv-cli": "^11.0.0"
+  }
 }
