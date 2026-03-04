@@ -24,7 +24,7 @@ type Dependencies = {
 };
 
 class App {
-  private appPath = path.join(process.cwd(), 'backend', 'client');
+  private clientPath = path.join(process.cwd(), 'backend', 'client');
   private app = express();
 
   constructor(private deps: Dependencies) {
@@ -47,7 +47,7 @@ class App {
 
     if (process.env.NODE_ENV === 'production') {
       console.log('Serving static frontend...');
-      this.app.use(express.static(this.appPath));
+      this.app.use(express.static(this.clientPath));
 
       this.app.use(
         helmet({
@@ -104,7 +104,7 @@ class App {
 
     if (process.env.NODE_ENV === 'production') {
       this.app.get(/^\/(?!api).*/, (_, res) => {
-        res.sendFile(path.join(this.appPath, 'index.html'));
+        res.sendFile(path.join(this.clientPath, 'index.html'));
       });
     }
   }
