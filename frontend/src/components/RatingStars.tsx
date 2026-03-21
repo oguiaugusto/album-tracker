@@ -13,6 +13,7 @@ type StarHalfProps = {
   fillAmount: 0 | 0.5 | 1;
   size: number;
   isFavorite: boolean;
+  burst?: boolean;
 };
 
 const clamp = (n: number, min: number, max: number) =>
@@ -33,6 +34,7 @@ const StarHalf: React.FC<StarHalfProps> = ({
   fillAmount,
   size,
   isFavorite,
+  burst,
 }) => {
   const clipId = useId();
 
@@ -55,6 +57,16 @@ const StarHalf: React.FC<StarHalfProps> = ({
       />
       {fillAmount > 0 && (
         <>
+          {burst && fillAmount === 1 && (
+            <div
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+              style={{
+                animation: 'favBurst 0.4s ease-out',
+              }}
+            >
+              <StarIcon size={size} className="fill-yellow-200" stroke="none" />
+            </div>
+          )}
           {isFavorite && fillAmount === 1 && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <StarIcon
@@ -100,6 +112,8 @@ const StarHalf: React.FC<StarHalfProps> = ({
 
 const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
   const [hover, setHover] = useState<number | null>(null);
+  const [burstIndex, setBurstIndex] = useState<number | null>(null);
+
   const displayValue = hover ?? value.rating;
 
   return (
@@ -122,9 +136,12 @@ const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
               let rating = next;
               let isFavorite = value.isFavorite;
 
+              let triggerBurst = false;
+
               if (next === value.rating) {
                 if (next === 10 && !isFavorite) {
                   isFavorite = true;
+                  triggerBurst = true;
                 } else {
                   rating = 0;
                   isFavorite = false;
@@ -135,6 +152,11 @@ const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
                 isFavorite = false;
               }
 
+              if (triggerBurst) {
+                setBurstIndex(i);
+                setTimeout(() => setBurstIndex(null), 400);
+              }
+
               onChange({ rating, isFavorite });
             }}
           >
@@ -142,6 +164,7 @@ const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
               fillAmount={fillAmount}
               size={size}
               isFavorite={value.isFavorite}
+              burst={burstIndex === i}
             />
           </button>
         );
