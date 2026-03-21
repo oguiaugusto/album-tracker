@@ -21,6 +21,7 @@ const Album: React.FC = () => {
 
   const [albumReview, setAlbumReview] = useState('');
   const [albumRating, setAlbumRating] = useState(0);
+  const [albumIsFavorite, setAlbumIsFavorite] = useState(false);
   const [trackRatings, setTrackRatings] = useState<TrackRatings>({});
 
   usePageTitle(album ? `${album.title} – ${album.artist}` : null);
@@ -50,11 +51,14 @@ const Album: React.FC = () => {
       ),
     );
 
-    if (data?.library?.albumReview) {
-      setAlbumReview(data?.library?.albumReview);
-    }
     if (data?.library?.albumRating) {
       setAlbumRating(data?.library?.albumRating);
+    }
+    if (data?.library?.albumIsFavorite) {
+      setAlbumIsFavorite(data?.library?.albumIsFavorite);
+    }
+    if (data?.library?.albumReview) {
+      setAlbumReview(data?.library?.albumReview);
     }
     if (data?.library?.trackRatings) {
       setTrackRatings(normalizeTrackRatings(data?.library?.trackRatings));
@@ -66,6 +70,7 @@ const Album: React.FC = () => {
   const saveLibrary = useCallback(
     (next: {
       albumRating: number;
+      albumIsFavorite: boolean;
       albumReview: string;
       trackRatings: TrackRatings;
     }) => {
@@ -137,6 +142,7 @@ const Album: React.FC = () => {
                   setAlbumReview(x);
                   saveLibrary({
                     albumRating,
+                    albumIsFavorite,
                     albumReview: x,
                     trackRatings,
                   });
@@ -144,11 +150,13 @@ const Album: React.FC = () => {
               />
               <div>
                 <RatingStars
-                  value={{ rating: albumRating, isFavorite: false }}
+                  value={{ rating: albumRating, isFavorite: albumIsFavorite }}
                   onChange={(x) => {
                     setAlbumRating(x.rating);
+                    setAlbumIsFavorite(x.isFavorite);
                     saveLibrary({
                       albumRating: x.rating,
+                      albumIsFavorite: x.isFavorite,
                       albumReview,
                       trackRatings,
                     });
@@ -185,6 +193,7 @@ const Album: React.FC = () => {
                         const nextMap = { ...prev, [x.id]: next };
                         saveLibrary({
                           albumRating,
+                          albumIsFavorite,
                           albumReview,
                           trackRatings: nextMap,
                         });

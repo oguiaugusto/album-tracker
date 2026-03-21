@@ -20,6 +20,7 @@ class LibraryRepository {
       create: data,
       update: {
         albumRating: data.albumRating,
+        albumIsFavorite: data.albumIsFavorite,
         albumReview: data.albumReview,
         trackRatings: data.trackRatings,
       },

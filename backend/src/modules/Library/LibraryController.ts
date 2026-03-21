@@ -29,6 +29,7 @@ class LibraryController {
       upsert: z.object({
         library: z.object({
           albumRating: z.number().min(0).max(10).optional(),
+          albumIsFavorite: z.boolean(),
           albumReview: z.string().max(1000).optional(),
           trackRatings: z.record(
             z.string(),

@@ -51,3 +51,15 @@ textarea:-webkit-autofill {
     transform: scale(1.05);
   }
 }
+
+@keyframes favPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 4px rgba(250,204,21,0.25));
+  }
+  50% {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 6px rgba(250,204,21,0.45));
+  }
+}
+
