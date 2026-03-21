@@ -1,10 +1,18 @@
 import React, { useId, useState } from 'react';
 import { StarIcon } from 'lucide-react';
 
+type TrackRating = { rating: number; isFavorite: boolean };
+
 type Props = {
-  value: number;
-  onChange: (x: number) => void;
+  value: TrackRating;
+  onChange: (x: TrackRating) => void;
   size?: number;
+};
+
+type StarHalfProps = {
+  fillAmount: 0 | 0.5 | 1;
+  size: number;
+  isFavorite: boolean;
 };
 
 const clamp = (n: number, min: number, max: number) =>
@@ -21,11 +29,20 @@ const getLeftHalfFromMouse = (
   return starIndex * 2 + (isLeftHalf ? 1 : 2);
 };
 
-const StarHalf: React.FC<{ fillAmount: 0 | 0.5 | 1; size: number }> = ({
+const StarHalf: React.FC<StarHalfProps> = ({
   fillAmount,
   size,
+  isFavorite,
 }) => {
   const clipId = useId();
+
+  const fillClass = isFavorite ? 'fill-yellow-200' : 'fill-zinc-300';
+
+  const glowClass = isFavorite
+    ? ' drop-shadow-[0_0_6px_rgba(250,204,21,0.5)]'
+    : '';
+
+  const starClass = fillClass + glowClass;
 
   return (
     <span
@@ -64,7 +81,7 @@ const StarHalf: React.FC<{ fillAmount: 0 | 0.5 | 1; size: number }> = ({
               <StarIcon
                 size={size}
                 strokeWidth={0}
-                className="fill-zinc-200"
+                className={starClass}
                 stroke="none"
                 fill="none"
               />
@@ -78,7 +95,7 @@ const StarHalf: React.FC<{ fillAmount: 0 | 0.5 | 1; size: number }> = ({
 
 const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
   const [hover, setHover] = useState<number | null>(null);
-  const displayValue = hover ?? value;
+  const displayValue = hover ?? value.rating;
 
   return (
     <div className="flex items-center">
@@ -96,11 +113,31 @@ const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
             onMouseLeave={() => setHover(null)}
             onClick={(e) => {
               const next = getLeftHalfFromMouse(e, i);
-              const final = next === value ? 0 : next;
-              onChange(final);
+
+              let rating = next;
+              let isFavorite = value.isFavorite;
+
+              if (next === value.rating) {
+                if (next === 10 && !isFavorite) {
+                  isFavorite = true;
+                } else {
+                  rating = 0;
+                  isFavorite = false;
+                }
+              }
+
+              if (rating !== 10) {
+                isFavorite = false;
+              }
+
+              onChange({ rating, isFavorite });
             }}
           >
-            <StarHalf fillAmount={fillAmount} size={size} />
+            <StarHalf
+              fillAmount={fillAmount}
+              size={size}
+              isFavorite={value.isFavorite}
+            />
           </button>
         );
       })}

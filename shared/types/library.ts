@@ -1,7 +1,7 @@
 export type Library = {
   albumRating?: number;
   albumReview?: string;
-  trackRatings?: Record<number, number>;
+  trackRatings?: Record<number, { rating: number; isFavorite: boolean }>;
   updatedAt?: Date;
 };
 

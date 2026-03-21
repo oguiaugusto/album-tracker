@@ -30,7 +30,10 @@ class LibraryController {
         library: z.object({
           albumRating: z.number().min(0).max(10).optional(),
           albumReview: z.string().max(1000).optional(),
-          trackRatings: z.record(z.string(), z.number().min(0).max(10)).optional(),
+          trackRatings: z.record(
+            z.string(),
+            z.object({ rating: z.number().min(0).max(10), isFavorite: z.boolean() }),
+          ).optional(),
         }).optional(),
         album: z.object({
           id: z.number(),
