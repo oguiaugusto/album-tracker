@@ -38,11 +38,9 @@ const StarHalf: React.FC<StarHalfProps> = ({
 
   const fillClass = isFavorite ? 'fill-yellow-200' : 'fill-zinc-300';
 
-  const glowClass = isFavorite
-    ? ' drop-shadow-[0_0_6px_rgba(250,204,21,0.5)]'
-    : '';
-
-  const starClass = fillClass + glowClass;
+  const animationStyle = isFavorite
+    ? { animation: 'pulseGlow 1.6s ease-in-out infinite' }
+    : {};
 
   return (
     <span
@@ -56,38 +54,45 @@ const StarHalf: React.FC<StarHalfProps> = ({
         fill="none"
       />
       {fillAmount > 0 && (
-        <svg
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-          className="absolute left-0 top-0"
-        >
-          <defs>
-            <clipPath id={clipId}>
-              <rect
-                x="0"
-                y="0"
-                width={fillAmount === 1 ? size : size / 2}
-                height={size}
-              />
-            </clipPath>
-          </defs>
-          <foreignObject
-            width={size}
-            height={size}
-            clipPath={`url(#${clipId})`}
-          >
-            <div className="h-full w-full">
+        <>
+          {isFavorite && fillAmount === 1 && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <StarIcon
                 size={size}
                 strokeWidth={0}
-                className={starClass}
-                stroke="none"
-                fill="none"
+                className="fill-yellow-200 drop-shadow-[0_0_8px_rgba(250,204,21,0.7)]"
+                style={animationStyle}
               />
             </div>
-          </foreignObject>
-        </svg>
+          )}
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            className="absolute left-0 top-0"
+          >
+            <defs>
+              <clipPath id={clipId}>
+                <rect
+                  x="0"
+                  y="0"
+                  width={fillAmount === 1 ? size : size / 2}
+                  height={size}
+                />
+              </clipPath>
+            </defs>
+
+            <foreignObject
+              width={size}
+              height={size}
+              clipPath={`url(#${clipId})`}
+            >
+              <div className="h-full w-full">
+                <StarIcon size={size} strokeWidth={0} className={fillClass} />
+              </div>
+            </foreignObject>
+          </svg>
+        </>
       )}
     </span>
   );

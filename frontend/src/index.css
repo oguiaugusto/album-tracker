@@ -40,3 +40,14 @@ textarea:-webkit-autofill {
   caret-color: var(--color-zinc-100);
   transition: background-color 5000s ease-in-out 0s;
 }
+
+@keyframes pulseGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(250,204,21,0.4));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 4px rgba(250,204,21,0.6));
+    transform: scale(1.05);
+  }
+}
