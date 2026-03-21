@@ -148,7 +148,7 @@ const Library: React.FC = () => {
                       size={12}
                       className={`mt-[-2.5px] ${
                         x.library?.albumIsFavorite
-                          ? 'text-yellow-400 fill-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.45)] animate-[favPulse_2.8s_ease-in-out_infinite]'
+                          ? 'text-yellow-300 fill-yellow-300 drop-shadow-[0_0_8px_rgba(250,204,21,0.45)] animate-[favPulse_2.8s_ease-in-out_infinite]'
                           : 'text-zinc-300 fill-zinc-300 transition-opacity drop-shadow-[0_0_2px_rgba(255,255,255,0.2)]'
                       }`}
                     />
