@@ -7,6 +7,10 @@ import { RatingStars } from '../components/RatingStars';
 import { ReviewDialog } from '../components/ReviewDialog';
 import { removeLibrary, upsertLibrary } from '../api/library';
 import { usePageTitle } from '../hooks/usePageTitle';
+import type { Library } from '../types/library';
+import { normalizeTrackRatings } from '../utils/normalizeTrackRatings';
+
+type TrackRatings = NonNullable<Library['trackRatings']>;
 
 const Album: React.FC = () => {
   const { id } = useParams();
@@ -17,7 +21,8 @@ const Album: React.FC = () => {
 
   const [albumReview, setAlbumReview] = useState('');
   const [albumRating, setAlbumRating] = useState(0);
-  const [trackRatings, setTrackRatings] = useState<Record<number, number>>({});
+  const [albumIsFavorite, setAlbumIsFavorite] = useState(false);
+  const [trackRatings, setTrackRatings] = useState<TrackRatings>({});
 
   usePageTitle(album ? `${album.title} – ${album.artist}` : null);
 
@@ -38,17 +43,25 @@ const Album: React.FC = () => {
 
     setAlbum({ ...data });
     setTrackRatings(
-      Object.fromEntries((data.tracks || []).map((x) => [x.id, 0])),
+      Object.fromEntries(
+        (data.tracks || []).map((x) => [
+          x.id,
+          { rating: 0, isFavorite: false },
+        ]),
+      ),
     );
 
-    if (data?.library?.albumReview) {
-      setAlbumReview(data?.library?.albumReview);
-    }
     if (data?.library?.albumRating) {
       setAlbumRating(data?.library?.albumRating);
     }
+    if (data?.library?.albumIsFavorite) {
+      setAlbumIsFavorite(data?.library?.albumIsFavorite);
+    }
+    if (data?.library?.albumReview) {
+      setAlbumReview(data?.library?.albumReview);
+    }
     if (data?.library?.trackRatings) {
-      setTrackRatings(data?.library?.trackRatings);
+      setTrackRatings(normalizeTrackRatings(data?.library?.trackRatings));
     }
 
     setLoading(false);
@@ -57,8 +70,9 @@ const Album: React.FC = () => {
   const saveLibrary = useCallback(
     (next: {
       albumRating: number;
+      albumIsFavorite: boolean;
       albumReview: string;
-      trackRatings: Record<number, number>;
+      trackRatings: TrackRatings;
     }) => {
       if (!album) return;
 
@@ -67,7 +81,7 @@ const Album: React.FC = () => {
       saveTimeout.current = window.setTimeout(() => {
         const reviewEmpty = !next.albumReview?.trim();
         const allTracksZero = Object.values(next.trackRatings).every(
-          (v) => v === 0,
+          (v) => v.rating === 0,
         );
 
         if (next.albumRating === 0 && reviewEmpty && allTracksZero) {
@@ -128,6 +142,7 @@ const Album: React.FC = () => {
                   setAlbumReview(x);
                   saveLibrary({
                     albumRating,
+                    albumIsFavorite,
                     albumReview: x,
                     trackRatings,
                   });
@@ -135,10 +150,16 @@ const Album: React.FC = () => {
               />
               <div>
                 <RatingStars
-                  value={albumRating}
+                  value={{ rating: albumRating, isFavorite: albumIsFavorite }}
                   onChange={(x) => {
-                    setAlbumRating(x);
-                    saveLibrary({ albumRating: x, albumReview, trackRatings });
+                    setAlbumRating(x.rating);
+                    setAlbumIsFavorite(x.isFavorite);
+                    saveLibrary({
+                      albumRating: x.rating,
+                      albumIsFavorite: x.isFavorite,
+                      albumReview,
+                      trackRatings,
+                    });
                   }}
                 />
               </div>
@@ -172,6 +193,7 @@ const Album: React.FC = () => {
                         const nextMap = { ...prev, [x.id]: next };
                         saveLibrary({
                           albumRating,
+                          albumIsFavorite,
                           albumReview,
                           trackRatings: nextMap,
                         });

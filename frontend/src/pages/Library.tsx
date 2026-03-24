@@ -146,14 +146,25 @@ const Library: React.FC = () => {
                   <span className="flex items-center gap-1">
                     <StarIcon
                       size={12}
-                      className="text-yellow-600 fill-yellow-600 mt-[-2.5px]"
+                      className={`mt-[-2.5px] ${
+                        x.library?.albumIsFavorite
+                          ? 'text-yellow-300 fill-yellow-300 drop-shadow-[0_0_8px_rgba(250,204,21,0.45)] animate-[favPulse_2.8s_ease-in-out_infinite]'
+                          : 'text-zinc-300 fill-zinc-300 transition-opacity drop-shadow-[0_0_2px_rgba(255,255,255,0.2)]'
+                      }`}
                     />
-                    <span className="tabular-nums">
+                    <span
+                      className={`tabular-nums ${
+                        x.library?.albumIsFavorite
+                          ? 'text-yellow-300'
+                          : 'text-zinc-300'
+                      }`}
+                    >
                       {x.library?.albumRating
                         ? (x.library?.albumRating / 2).toFixed(1)
                         : '—'}
                     </span>
                   </span>
+
                   {x.library?.albumReview?.trim() ? (
                     <MessageSquareIcon
                       size={12}

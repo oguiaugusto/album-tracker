@@ -1,10 +1,19 @@
 import React, { useId, useState } from 'react';
 import { StarIcon } from 'lucide-react';
 
+type TrackRating = { rating: number; isFavorite: boolean };
+
 type Props = {
-  value: number;
-  onChange: (x: number) => void;
+  value: TrackRating;
+  onChange: (x: TrackRating) => void;
   size?: number;
+};
+
+type StarHalfProps = {
+  fillAmount: 0 | 0.5 | 1;
+  size: number;
+  isFavorite: boolean;
+  burst?: boolean;
 };
 
 const clamp = (n: number, min: number, max: number) =>
@@ -21,11 +30,19 @@ const getLeftHalfFromMouse = (
   return starIndex * 2 + (isLeftHalf ? 1 : 2);
 };
 
-const StarHalf: React.FC<{ fillAmount: 0 | 0.5 | 1; size: number }> = ({
+const StarHalf: React.FC<StarHalfProps> = ({
   fillAmount,
   size,
+  isFavorite,
+  burst,
 }) => {
   const clipId = useId();
+
+  const fillClass = isFavorite ? 'fill-yellow-200' : 'fill-zinc-300';
+
+  const animationStyle = isFavorite
+    ? { animation: 'pulseGlow 1.6s ease-in-out infinite' }
+    : {};
 
   return (
     <span
@@ -39,38 +56,55 @@ const StarHalf: React.FC<{ fillAmount: 0 | 0.5 | 1; size: number }> = ({
         fill="none"
       />
       {fillAmount > 0 && (
-        <svg
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-          className="absolute left-0 top-0"
-        >
-          <defs>
-            <clipPath id={clipId}>
-              <rect
-                x="0"
-                y="0"
-                width={fillAmount === 1 ? size : size / 2}
-                height={size}
-              />
-            </clipPath>
-          </defs>
-          <foreignObject
-            width={size}
-            height={size}
-            clipPath={`url(#${clipId})`}
-          >
-            <div className="h-full w-full">
+        <>
+          {burst && fillAmount === 1 && (
+            <div
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+              style={{
+                animation: 'favBurst 0.4s ease-out',
+              }}
+            >
+              <StarIcon size={size} className="fill-yellow-200" stroke="none" />
+            </div>
+          )}
+          {isFavorite && fillAmount === 1 && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <StarIcon
                 size={size}
                 strokeWidth={0}
-                className="fill-zinc-200"
-                stroke="none"
-                fill="none"
+                className="fill-yellow-200 drop-shadow-[0_0_8px_rgba(250,204,21,0.7)]"
+                style={animationStyle}
               />
             </div>
-          </foreignObject>
-        </svg>
+          )}
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            className="absolute left-0 top-0"
+          >
+            <defs>
+              <clipPath id={clipId}>
+                <rect
+                  x="0"
+                  y="0"
+                  width={fillAmount === 1 ? size : size / 2}
+                  height={size}
+                />
+              </clipPath>
+            </defs>
+
+            <foreignObject
+              width={size}
+              height={size}
+              clipPath={`url(#${clipId})`}
+            >
+              <div className="h-full w-full">
+                <StarIcon size={size} strokeWidth={0} className={fillClass} />
+              </div>
+            </foreignObject>
+          </svg>
+        </>
       )}
     </span>
   );
@@ -78,7 +112,9 @@ const StarHalf: React.FC<{ fillAmount: 0 | 0.5 | 1; size: number }> = ({
 
 const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
   const [hover, setHover] = useState<number | null>(null);
-  const displayValue = hover ?? value;
+  const [burstIndex, setBurstIndex] = useState<number | null>(null);
+
+  const displayValue = hover ?? value.rating;
 
   return (
     <div className="flex items-center">
@@ -96,11 +132,40 @@ const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
             onMouseLeave={() => setHover(null)}
             onClick={(e) => {
               const next = getLeftHalfFromMouse(e, i);
-              const final = next === value ? 0 : next;
-              onChange(final);
+
+              let rating = next;
+              let isFavorite = value.isFavorite;
+
+              let triggerBurst = false;
+
+              if (next === value.rating) {
+                if (next === 10 && !isFavorite) {
+                  isFavorite = true;
+                  triggerBurst = true;
+                } else {
+                  rating = 0;
+                  isFavorite = false;
+                }
+              }
+
+              if (rating !== 10) {
+                isFavorite = false;
+              }
+
+              if (triggerBurst) {
+                setBurstIndex(i);
+                setTimeout(() => setBurstIndex(null), 400);
+              }
+
+              onChange({ rating, isFavorite });
             }}
           >
-            <StarHalf fillAmount={fillAmount} size={size} />
+            <StarHalf
+              fillAmount={fillAmount}
+              size={size}
+              isFavorite={value.isFavorite}
+              burst={burstIndex === i}
+            />
           </button>
         );
       })}

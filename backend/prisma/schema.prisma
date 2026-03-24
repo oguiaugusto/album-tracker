@@ -59,13 +59,14 @@ model Album {
 }
 
 model Library {
-  userId       String
-  albumId      Int
-  albumRating  Int?
-  albumReview  String?
-  trackRatings Json?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  userId          String
+  albumId         Int
+  albumRating     Int?
+  albumIsFavorite Boolean?
+  albumReview     String?
+  trackRatings    Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
