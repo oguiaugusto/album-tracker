@@ -13,6 +13,7 @@ import AlbumController from '../modules/Album/AlbumController';
 import LibraryController from '../modules/Library/LibraryController';
 import AuthMiddleware from '../shared/middlewares/authMiddleware';
 import Scheduler from '../shared/utils/Scheduler';
+import LyricsController from '../modules/Lyrics/LyricsController';
 
 type Dependencies = {
   authMiddleware: AuthMiddleware;
@@ -20,6 +21,7 @@ type Dependencies = {
   user: UserController,
   album: AlbumController;
   library: LibraryController;
+  lyrics: LyricsController;
   scheduler: Scheduler;
 };
 
@@ -106,6 +108,12 @@ class App {
       this.deps.library.router(),
     );
 
+    this.app.use(
+      '/api/lyrics',
+      // this.deps.authMiddleware.handle,
+      this.deps.lyrics.router(),
+    );
+
     if (process.env.NODE_ENV === 'production') {
       this.app.get(/^\/(?!api).*/, (_, res) => {
         res.sendFile(path.join(this.clientPath, 'index.html'));
@@ -114,7 +122,7 @@ class App {
   }
 
   public start(PORT: string | number) {
-    const envVars = ['NODE_ENV', 'DATABASE_URL', 'ORIGIN', 'JWT_SECRET'];
+    const envVars = ['NODE_ENV', 'DATABASE_URL', 'ORIGIN', 'JWT_SECRET', 'RESEND_API_KEY', 'GENIUS_ACCESS_TOKEN'];
 
     const invalidEnvVars = envVars.some((str) => {
       const envVar = process.env[str];
