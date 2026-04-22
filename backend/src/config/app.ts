@@ -81,6 +81,7 @@ class App {
       res.status(StatusCodes.OK).json({ message: 'Online!' });
     });
 
+    this.app.set('trust proxy', 1);
     this.app.use(
       '/api/auth',
       rateLimit({
