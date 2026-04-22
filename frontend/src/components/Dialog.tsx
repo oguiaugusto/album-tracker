@@ -39,7 +39,7 @@ const Dialog: React.FC<Props> & RelatedComponents = ({
     createPortal(
       <div className="fixed inset-0 bg-zinc-900/80 z-50 flex items-center justify-center">
         <div
-          className="bg-zinc-800 rounded-xl mb-20 px-6 py-5 w-[90%] md:w-170 flex flex-col items-center"
+          className="bg-zinc-800 rounded-xl my-20 px-6 py-5 w-[90%] md:w-170 flex flex-col items-center max-h-[600px]"
           onClick={(e) => e.stopPropagation()}
         >
           {children}
