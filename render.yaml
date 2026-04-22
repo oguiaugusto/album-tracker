@@ -31,6 +31,4 @@ projects:
       - key: NODE_ENV
         sync: false
       region: oregon
-      domains:
-      - albumtracker.guiafsantos.dev
       autoDeployTrigger: commit
