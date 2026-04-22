@@ -3,9 +3,8 @@ import rescue from 'express-rescue';
 import stringSimilarity from 'string-similarity';
 import * as cheerio from 'cheerio';
 import { Request, Response, Router } from 'express';
-import { GeniusLyricsResponse } from './types';
 import { StatusCodes } from 'http-status-codes';
-import RequestError from '../../shared/RequestError';
+import { GeniusLyricsResponse } from './types';
 
 const API_URL = 'https://api.genius.com';
 const SEARCH_ENDPOINT = '/search';
@@ -19,15 +18,19 @@ class LyricsController {
     return router;
   }
 
-  private normalize(str: string): string {
+  private normalize(str: string) {
     return str
       .toLowerCase()
       .replace(/[^a-z0-9\s]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
   }
+
+  private normalizeArtist(str: string) {
+    return this.normalize(str.replace(/\(.*?\)/g, ''));
+  }
   
-  private normalizeTrack(str: string): string {
+  private normalizeTrack(str: string) {
     return this.normalize(
       str
         .replace(/\(feat\.?.*?\)/gi, '')
@@ -46,10 +49,10 @@ class LyricsController {
     for (const x of hits) {
       if (x.type !== 'song') continue;
 
-      const artist = this.normalize(rawArtist.replace(/\(.*?\)/g, ''));
+      const artist = this.normalizeArtist(rawArtist);
       const track = this.normalizeTrack(rawTrack);
 
-      const resArtist = this.normalize(x.result.primary_artist_names.replace(/\(.*?\)/g, ''));
+      const resArtist = this.normalizeArtist(x.result.primary_artist_names);
       const resTrack = this.normalizeTrack(x.result.title);
 
       if (resArtist === artist && resTrack === track) {
@@ -67,14 +70,26 @@ class LyricsController {
     return url;
   }
 
-  private async scrapeLyrics(url: string) {
+  private async scrapeLyrics(url: string | null) {
+    if (url === null) return null;
+
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
 
-    const lyricsContainer = $('[data-lyrics-container="true"]');
-    lyricsContainer.map((_, el) => console.log($(el).text()));
+    $('[data-exclude-from-selection="true"]').remove();
+    $('br').replaceWith('\n');
 
-    return lyricsContainer.text();
+    let lyrics = '';
+
+    $('[data-lyrics-container="true"]').map((_, el) => {
+      const html = $(el).html();
+
+      if (html && lyrics && !lyrics.endsWith('\n\n')) lyrics += '\n';
+      lyrics += $(el).text(); 
+    });
+
+    if (lyrics === '') return null;
+    return lyrics;
   }
 
   private search = async (req: Request, res: Response) => {
@@ -92,14 +107,10 @@ class LyricsController {
     const hits = data?.response?.hits || [];
     const url = this.findTrackMatch(hits, String(artist), String(track));
 
-    if (url === null) {
-      throw new RequestError(
-        StatusCodes.NOT_FOUND,
-        'No lyrics found for this song :(',
-      );
+    let lyrics = await this.scrapeLyrics(url);
+    if (url === null || lyrics === null) {
+      lyrics = 'No lyrics found for this song :(';
     }
-
-    const lyrics = await this.scrapeLyrics(url);
 
     res.status(StatusCodes.OK).json({ lyrics });
   };

@@ -110,7 +110,7 @@ class App {
 
     this.app.use(
       '/api/lyrics',
-      // this.deps.authMiddleware.handle,
+      this.deps.authMiddleware.handle,
       this.deps.lyrics.router(),
     );
 
