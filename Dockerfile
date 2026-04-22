@@ -19,4 +19,4 @@ RUN pnpm install
 RUN cd frontend && pnpm install && pnpm run build
 RUN cd backend && pnpm install && pnpm prisma generate && pnpm run build
 
-CMD ["node", "backend/dist/index.js"]
+CMD ["node", "backend/dist/backend/src/config/server.js"]
