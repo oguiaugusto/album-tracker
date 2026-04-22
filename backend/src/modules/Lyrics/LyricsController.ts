@@ -5,6 +5,7 @@ import * as cheerio from 'cheerio';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { GeniusLyricsResponse } from './types';
+import puppeteer from 'puppeteer';
 
 const API_URL = 'https://api.genius.com';
 const SEARCH_ENDPOINT = '/search';
@@ -30,13 +31,14 @@ class LyricsController {
     return this.normalize(str.replace(/\(.*?\)/g, ''));
   }
   
-  private normalizeTrack(str: string) {
-    return this.normalize(
-      str
-        .replace(/\(feat\.?.*?\)/gi, '')
-        .replace(/\(remastered.*?\)/gi, '')
-        .replace(/-\s*(single|album|live).*$/gi, ''),
-    );
+  private normalizeTrack(str: string, justStrip?: boolean) {
+    const stripped = str
+      .replace(/\(feat\.?.*?\)/gi, '')
+      .replace(/\(remastered.*?\)/gi, '')
+      .replace(/-\s*(single|album|live).*$/gi, '');
+
+    if (justStrip) return stripped;
+    return this.normalize(stripped);
   }
 
   private findTrackMatch(
@@ -73,17 +75,25 @@ class LyricsController {
   private async scrapeLyrics(url: string | null) {
     if (url === null) return null;
 
-    const { data } = await axios.get(
-      url,
-      {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'en-US,en;q=0.5',
-        },
-      },
-    );
-    const $ = cheerio.load(data);
+    const browser = await puppeteer.launch({
+      headless: true,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+      ],
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
+    });
+
+    const page = await browser.newPage();
+
+    await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+
+    const content = await page.content();
+    await browser.close();
+
+    const $ = cheerio.load(content);
 
     $('[data-exclude-from-selection="true"]').remove();
     $('br').replaceWith('\n');
@@ -103,7 +113,7 @@ class LyricsController {
 
   private search = async (req: Request, res: Response) => {
     const { artist, track } = req.params;
-    const q = `${artist} by ${track}`;
+    const q = `${this.normalizeTrack(String(track), true)} by ${artist}`;
 
     const { data } = await axios.get<GeniusLyricsResponse>(
       API_URL + SEARCH_ENDPOINT,
