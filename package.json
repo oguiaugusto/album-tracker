@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node backend/dist/backend/src/config/server.js",
-    "build": "apt-get install -y chromium && pnpm install && cd frontend && pnpm install && dotenv -e ../.env -- pnpm run build && cd ../backend && pnpm install && pnpm prisma generate && pnpm run build"
+    "build": "pnpm install && cd frontend && pnpm install && dotenv -e ../.env -- pnpm run build && cd ../backend && pnpm install && pnpm prisma generate && pnpm run build"
   },
   "keywords": [],
   "author": "",
