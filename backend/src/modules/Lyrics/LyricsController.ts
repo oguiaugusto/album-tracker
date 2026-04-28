@@ -1,11 +1,12 @@
 import axios from 'axios';
 import rescue from 'express-rescue';
 import stringSimilarity from 'string-similarity';
+import puppeteer from 'puppeteer-extra';
+import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import * as cheerio from 'cheerio';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { GeniusLyricsResponse } from './types';
-import puppeteer from 'puppeteer';
 
 const API_URL = 'https://api.genius.com';
 const SEARCH_ENDPOINT = '/search';
@@ -75,6 +76,7 @@ class LyricsController {
   private async scrapeLyrics(url: string | null) {
     if (url === null) return null;
 
+    puppeteer.use(StealthPlugin());
     const browser = await puppeteer.launch({
       headless: true,
       args: [
