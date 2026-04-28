@@ -84,6 +84,7 @@ class LyricsController {
       ],
       executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
     });
+    console.log('browser:', !!browser);
 
     const page = await browser.newPage();
 
@@ -92,6 +93,8 @@ class LyricsController {
 
     const content = await page.content();
     await browser.close();
+
+    console.log('content:', !!content);
 
     const $ = cheerio.load(content);
 
@@ -125,6 +128,8 @@ class LyricsController {
 
     const hits = data?.response?.hits || [];
     const url = this.findTrackMatch(hits, String(artist), String(track));
+
+    console.log('url:', url);
 
     let lyrics = await this.scrapeLyrics(url);
     if (url === null || lyrics === null) {
