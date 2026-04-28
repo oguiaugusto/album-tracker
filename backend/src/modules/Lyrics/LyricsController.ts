@@ -1,12 +1,11 @@
 import axios from 'axios';
 import rescue from 'express-rescue';
 import stringSimilarity from 'string-similarity';
-import puppeteer from 'puppeteer-extra';
-import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import * as cheerio from 'cheerio';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { GeniusLyricsResponse } from './types';
+import { getScrapeLyricsOptions } from './getScrapeLyricsOptions';
 
 const API_URL = 'https://api.genius.com';
 const SEARCH_ENDPOINT = '/search';
@@ -76,31 +75,10 @@ class LyricsController {
   private async scrapeLyrics(url: string | null) {
     if (url === null) return null;
 
-    puppeteer.use(StealthPlugin());
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-      ],
-      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
-    });
-    console.log('browser:', !!browser);
+    const response = await axios.request(getScrapeLyricsOptions(url));
+    const html = response.data.data.html.html;
 
-    const page = await browser.newPage();
-
-    await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
-    await page.goto(url, { waitUntil: 'domcontentloaded' });
-
-    const content = await page.content();
-    await browser.close();
-
-    console.log('content:', content);
-
-    const $ = cheerio.load(content);
-
+    const $ = cheerio.load(html);
     $('[data-exclude-from-selection="true"]').remove();
     $('br').replaceWith('\n');
 
@@ -112,8 +90,6 @@ class LyricsController {
       if (html && lyrics && !lyrics.endsWith('\n\n')) lyrics += '\n';
       lyrics += $(el).text(); 
     });
-
-    console.log('lyrics:', lyrics);
 
     if (lyrics === '') return null;
     return lyrics;
@@ -133,8 +109,6 @@ class LyricsController {
 
     const hits = data?.response?.hits || [];
     const url = this.findTrackMatch(hits, String(artist), String(track));
-
-    console.log('url:', url);
 
     let lyrics = await this.scrapeLyrics(url);
     if (url === null || lyrics === null) {
