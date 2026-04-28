@@ -64,7 +64,7 @@ class LyricsController {
       const artistScore = stringSimilarity.compareTwoStrings(resArtist, artist);
       const trackScore = stringSimilarity.compareTwoStrings(resTrack, track);
 
-      if (artistScore > .8 && trackScore > .8) {
+      if (artistScore > .5 && trackScore > .8) {
         url = x.result.url;
       }
     }
