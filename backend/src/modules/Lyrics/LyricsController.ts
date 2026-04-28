@@ -94,7 +94,7 @@ class LyricsController {
     const content = await page.content();
     await browser.close();
 
-    console.log('content:', !!content);
+    console.log('content:', content);
 
     const $ = cheerio.load(content);
 
@@ -109,6 +109,8 @@ class LyricsController {
       if (html && lyrics && !lyrics.endsWith('\n\n')) lyrics += '\n';
       lyrics += $(el).text(); 
     });
+
+    console.log('lyrics:', lyrics);
 
     if (lyrics === '') return null;
     return lyrics;
