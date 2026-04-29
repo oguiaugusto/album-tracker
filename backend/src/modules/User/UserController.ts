@@ -57,8 +57,8 @@ class UserController {
         albumAvg[1]++;
       }
 
-      const tracks = (lib.trackRatings ?? {}) as Record<string, number>;
-      for (const rating of Object.values(tracks)) {
+      const tracks = (lib.trackRatings ?? {}) as Record<string, { rating: number; isFavorite: boolean }>;
+      for (const { rating } of Object.values(tracks)) {
         if (rating > 0) {
           trackAvg[0] += rating;
           trackAvg[1]++;
@@ -81,8 +81,7 @@ class UserController {
             average: getAverage(albumAvg),
             count: albumAvg[1],
           },
-          tracks:
-          {
+          tracks: {
             average: getAverage(trackAvg),
             count: trackAvg[1],
           },
