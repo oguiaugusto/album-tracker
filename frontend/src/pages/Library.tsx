@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpDownIcon,
   LayoutGridIcon,
   MenuIcon,
   MessageSquareIcon,
+  MoveDown,
+  MoveUp,
   SearchIcon,
   StarIcon,
 } from 'lucide-react';
@@ -274,15 +275,20 @@ const Library: React.FC = () => {
           </select>
           <button
             type="button"
-            title={`Order: ${reverse ? 'desc' : 'asc'}`}
-            className="p-2 rounded-full bg-zinc-800/60 hover:bg-zinc-700/60 ring-1 ring-zinc-800 focus:ring focus:ring-zinc-700/90 transition outline-none"
+            title={`Order: ${reverse ? 'Descending' : 'Ascending'}`}
+            className="p-1 rounded-full bg-zinc-800/60 hover:bg-zinc-700/60 ring-1 ring-zinc-800 focus:ring focus:ring-zinc-700/90 transition outline-none w-[36px] h-[36px]"
             onClick={() => setReverse((p) => !p)}
           >
-            <ArrowUpDownIcon
-              size={20}
-              className={`text-zinc-100 transition-transform ${reverse ? 'rotate-180' : ''}`}
-              aria-label={`Order: ${reverse ? 'desc' : 'asc'}`}
-            />
+            <div className="flex text-zinc-100">
+              <MoveUp
+                size={20}
+                className={`text-zinc-${reverse ? '500' : '100'} transition-colors me-[-5px]`}
+              />
+              <MoveDown
+                size={20}
+                className={`text-zinc-${reverse ? '100' : '500'} transition-colors ms-[-5px]`}
+              />
+            </div>
           </button>
         </div>
         <div className="basis-full">
