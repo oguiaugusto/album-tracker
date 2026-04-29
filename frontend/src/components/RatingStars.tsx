@@ -157,6 +157,7 @@ const RatingStars: React.FC<Props> = ({ value, onChange, size = 25 }) => {
                 setTimeout(() => setBurstIndex(null), 400);
               }
 
+              setHover(null);
               onChange({ rating, isFavorite });
             }}
           >
