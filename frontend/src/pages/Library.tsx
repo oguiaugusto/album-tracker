@@ -28,6 +28,15 @@ const SORT_FIELDS: Record<string, string> = {
   updatedAt: 'Last Rated',
 };
 
+const SORT_FIELD_EXPECTED_ORDER: Record<SortField, 'asc' | 'desc'> = {
+  artist: 'asc',
+  title: 'asc',
+  genre: 'asc',
+  releaseYear: 'asc',
+  albumRating: 'desc',
+  updatedAt: 'desc',
+};
+
 const Library: React.FC = () => {
   usePageTitle('Library');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -89,6 +98,8 @@ const Library: React.FC = () => {
 
   useEffect(() => {
     const next = new URLSearchParams();
+
+    console.log('triggered');
 
     if (debouncedQuery.trim()) next.set('q', debouncedQuery.trim());
     next.set('sortBy', String(sortBy) || 'updatedAt');
@@ -240,9 +251,13 @@ const Library: React.FC = () => {
           <select
             className="w-full px-4 py-3 text-zinc-100 border-r-16 border-transparent rounded-lg outline outline-zinc-800 bg-zinc-950/40 focus:shadow-sm focus:shadow-zinc-800"
             value={sortBy}
-            onChange={(e) =>
-              setSortBy(e.target.value as keyof typeof SORT_FIELDS)
-            }
+            onChange={(e) => {
+              const field = e.target.value as keyof typeof SORT_FIELDS;
+              const order = SORT_FIELD_EXPECTED_ORDER[field];
+
+              setSortBy(field);
+              setReverse(order === 'desc');
+            }}
           >
             <option value="" disabled className="bg-zinc-800">
               Sort by...
