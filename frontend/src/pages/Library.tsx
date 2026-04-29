@@ -54,12 +54,12 @@ const Library: React.FC = () => {
   const [sortBy, setSortBy] = useState(
     getInitialParam(
       'sortBy',
-      'artist',
+      'updatedAt',
       Object.values(SORT_FIELDS),
     ) as SortField,
   );
   const [reverse, setReverse] = useState(
-    getInitialParam('order', 'asc') === 'desc',
+    getInitialParam('order', 'desc') === 'desc',
   );
   const [viewMode, setViewMode] = useState(
     getInitialParam('view', 'grid') as ViewMode,
@@ -91,7 +91,7 @@ const Library: React.FC = () => {
     const next = new URLSearchParams();
 
     if (debouncedQuery.trim()) next.set('q', debouncedQuery.trim());
-    next.set('sortBy', String(sortBy) || 'artist');
+    next.set('sortBy', String(sortBy) || 'updatedAt');
     next.set('order', reverse ? 'desc' : 'asc');
 
     setSearchParams(next, { replace: true });

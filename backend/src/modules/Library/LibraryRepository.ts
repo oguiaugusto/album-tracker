@@ -46,6 +46,7 @@ class LibraryRepository {
       if (currField !== 'title') arr.push({ album: { title: order } });
       if (currField !== 'originalYear') arr.push({ album: { originalYear: order } });
       if (currField !== 'releaseYear') arr.push({ album: { releaseYear: order } });
+      if (currField !== 'updatedAt') arr.push({ updatedAt: order });
 
       return arr;
     };
@@ -58,6 +59,11 @@ class LibraryRepository {
     } else if (params.sortBy === 'originalYear') {
       orderBy = [
         { album: { originalYear: params.order } },
+        ...getMultiOrderBy(params.sortBy),
+      ];
+    } else if (params.sortBy === 'updatedAt') {
+      orderBy = [
+        { updatedAt: params.order },
         ...getMultiOrderBy(params.sortBy),
       ];
     } else {
