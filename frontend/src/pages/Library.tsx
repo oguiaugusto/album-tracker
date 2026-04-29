@@ -100,8 +100,6 @@ const Library: React.FC = () => {
   useEffect(() => {
     const next = new URLSearchParams();
 
-    console.log('triggered');
-
     if (debouncedQuery.trim()) next.set('q', debouncedQuery.trim());
     next.set('sortBy', String(sortBy) || 'updatedAt');
     next.set('order', reverse ? 'desc' : 'asc');
