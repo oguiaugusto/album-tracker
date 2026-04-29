@@ -75,8 +75,15 @@ class LyricsController {
   private async scrapeLyrics(url: string | null) {
     if (url === null) return null;
 
-    const response = await axios.request(getScrapeLyricsOptions(url));
-    const html = response.data.data.html.html;
+    let html: any;
+
+    if (process.env.NODE_ENV === 'production') {
+      const response = await axios.request(getScrapeLyricsOptions(url));
+      html = response.data.data.html.html;
+    } else {
+      const response = await axios.get(url);
+      html = response.data;
+    }
 
     const $ = cheerio.load(html);
     $('[data-exclude-from-selection="true"]').remove();
