@@ -1,14 +1,20 @@
 import { api } from '.';
 import { handleToastError } from '../utils/handleToastError';
 
-const SEARCH_ENDPOINT = '/lyrics';
+const SEARCH_ENDPOINT = '/lyrics/search';
 
-async function searchLyrics(artist: string, title: string) {
+type SearchLyrics = {
+  albumId: number;
+  trackId: number;
+  artist: string;
+  track: string;
+};
+
+async function searchLyrics(data: SearchLyrics) {
   try {
-    const endpoint = `${SEARCH_ENDPOINT}/${artist}/${title}`;
-    const { data } = await api.get<{ lyrics: string }>(endpoint);
+    const res = await api.post<{ lyrics: string }>(SEARCH_ENDPOINT, data);
 
-    return data;
+    return res.data;
   } catch (err: any) {
     handleToastError(err, 'Error fetching lyrics');
     return null;

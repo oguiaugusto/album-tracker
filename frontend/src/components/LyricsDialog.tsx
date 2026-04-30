@@ -6,49 +6,45 @@ import { searchLyrics } from '../api/lyrics';
 import { Loader } from './Loader';
 
 type Props = {
+  albumId: number;
+  trackId: number;
   artist: string;
-  title: string;
+  track: string;
 };
 
-const LyricsDialog: React.FC<Props> = ({ artist, title }) => {
+const LyricsDialog: React.FC<Props> = ({ albumId, trackId, artist, track }) => {
   const [loading, setLoading] = useState(false);
   const [show, setShow] = useState(false);
 
   const [lyrics, setLyrics] = useState('');
-  const storedKey = `lyrics_${artist}_${title}`;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await searchLyrics(artist, title);
+      const data = await searchLyrics({ albumId, trackId, artist, track });
 
       if (data) {
         setLyrics(data.lyrics);
-        sessionStorage.setItem(storedKey, data.lyrics);
       }
     } finally {
       setLoading(false);
     }
-  }, [artist, storedKey, title]);
+  }, [albumId, artist, track, trackId]);
 
   const closeDialog = useCallback(() => setShow(false), []);
   const openDialog = useCallback(() => {
     setShow(true);
-
-    const stored = sessionStorage.getItem(storedKey);
-    if (stored) {
-      setLyrics(stored);
-    } else {
-      fetchData();
-    }
-  }, [fetchData, storedKey]);
+    fetchData();
+  }, [fetchData]);
 
   const renderDialog = () => (
     <Dialog show={show} onHide={closeDialog}>
       <Dialog.Header className="text-xl text-zinc-100 w-full flex justify-between items-center pb-2 border-b border-zinc-700/30">
         <div>
-          <p>{title} Lyrics</p>
-          <p className='text-zinc-400 text-xs'>Lyrics can be wrong or inaccurate</p>
+          <p>{track} Lyrics</p>
+          <p className="text-zinc-400 text-xs">
+            Lyrics can be wrong or inaccurate
+          </p>
         </div>
         <button onClick={closeDialog}>
           <X size={18} className="text-zinc-100" />
