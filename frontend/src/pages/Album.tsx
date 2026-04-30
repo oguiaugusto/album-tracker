@@ -203,7 +203,12 @@ const Album: React.FC = () => {
                     }}
                   />
                 </div>
-                <LyricsDialog albumId={Number(id)} trackId={x.id} artist={x.artist} track={x.title} />
+                <LyricsDialog
+                  albumId={Number(id)}
+                  trackId={x.id}
+                  artist={x.artist}
+                  track={x.title}
+                />
               </div>
             ))}
           </div>

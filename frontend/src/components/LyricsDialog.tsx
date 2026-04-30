@@ -12,11 +12,14 @@ type Props = {
   track: string;
 };
 
+const NO_LYRICS = 'No lyrics found for this song :(';
+
 const LyricsDialog: React.FC<Props> = ({ albumId, trackId, artist, track }) => {
   const [loading, setLoading] = useState(false);
   const [show, setShow] = useState(false);
 
   const [lyrics, setLyrics] = useState('');
+  const skipKey = `skip_lyrics_${artist}/${track}`;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -25,17 +28,25 @@ const LyricsDialog: React.FC<Props> = ({ albumId, trackId, artist, track }) => {
 
       if (data) {
         setLyrics(data.lyrics);
+      } else {
+        setLyrics(NO_LYRICS);
+        sessionStorage.setItem(skipKey, 'true');
       }
     } finally {
       setLoading(false);
     }
-  }, [albumId, artist, track, trackId]);
+  }, [albumId, artist, skipKey, track, trackId]);
 
   const closeDialog = useCallback(() => setShow(false), []);
   const openDialog = useCallback(() => {
     setShow(true);
-    fetchData();
-  }, [fetchData]);
+
+    if (sessionStorage.getItem(skipKey) !== 'true') {
+      fetchData();
+    } else {
+      setLyrics(NO_LYRICS);
+    }
+  }, [fetchData, skipKey]);
 
   const renderDialog = () => (
     <Dialog show={show} onHide={closeDialog}>

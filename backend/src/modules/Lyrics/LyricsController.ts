@@ -8,11 +8,12 @@ import { GeniusLyricsResponse } from './types';
 import { getScrapeLyricsOptions } from './getScrapeLyricsOptions';
 import LyricsRepository from './LyricsRepository';
 import z from 'zod';
+import RequestError from '../../shared/RequestError';
 
 const API_URL = 'https://api.genius.com';
 const SEARCH_ENDPOINT = '/search';
 
-const NO_LYRICS = 'No lyrics found for this song :(';
+const NO_LYRICS = 'No lyrics found for this song';
 
 class LyricsController {
   constructor(private repo: LyricsRepository) {}
@@ -129,8 +130,7 @@ class LyricsController {
     }
 
     if (!String(x.artist).trim() || !String(x.track).trim()) {
-      res.status(StatusCodes.OK).json({ lyrics: NO_LYRICS });
-      return;
+      throw new RequestError(StatusCodes.NOT_FOUND, NO_LYRICS);
     }
 
     const q = `${this.normalizeTrack(String(x.track), true)} ${x.artist}`;
@@ -145,18 +145,18 @@ class LyricsController {
 
     const hits = data?.response?.hits || [];
     const url = this.findTrackMatch(hits, String(x.artist), String(x.track));
+    const lyrics = await this.scrapeLyrics(url);
 
-    let lyrics = await this.scrapeLyrics(url);
-    if (url === null || lyrics === null) {
-      lyrics = NO_LYRICS;
-    } else if (lyrics) {
-      await this.repo.upsert({
-        albumId: x.albumId,
-        trackId: x.trackId,
-        content: lyrics,
-        url,
-      });
-    } 
+    if (lyrics === null) {
+      throw new RequestError(StatusCodes.NOT_FOUND, NO_LYRICS);
+    }
+
+    await this.repo.upsert({
+      albumId: x.albumId,
+      trackId: x.trackId,
+      content: lyrics,
+      url,
+    });
 
     res.status(StatusCodes.OK).json({ lyrics });
   };
