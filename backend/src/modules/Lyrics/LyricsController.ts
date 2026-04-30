@@ -6,17 +6,34 @@ import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { GeniusLyricsResponse } from './types';
 import { getScrapeLyricsOptions } from './getScrapeLyricsOptions';
+import LyricsRepository from './LyricsRepository';
+import z from 'zod';
 
 const API_URL = 'https://api.genius.com';
 const SEARCH_ENDPOINT = '/search';
 
+const NO_LYRICS = 'No lyrics found for this song :(';
+
 class LyricsController {
+  constructor(private repo: LyricsRepository) {}
+
   public router() {
     const router = Router();
 
-    router.get('/:artist/:track', rescue(this.search));
+    router.post('/search', rescue(this.search));
 
     return router;
+  }
+
+  private get schema() {
+    return {
+      search: z.object({
+        albumId: z.number(),
+        trackId: z.number(),
+        artist: z.string().min(1),
+        track: z.string().min(1),
+      }),
+    };
   }
 
   private normalize(str: string) {
@@ -103,8 +120,20 @@ class LyricsController {
   }
 
   private search = async (req: Request, res: Response) => {
-    const { artist, track } = req.params;
-    const q = `${this.normalizeTrack(String(track), true)} by ${artist}`;
+    const x = this.schema.search.parse(req.body);
+
+    const exLyrics = await this.repo.findById(x.albumId, x.trackId);
+    if (exLyrics) {
+      res.status(StatusCodes.OK).json({ lyrics: exLyrics.content });
+      return;
+    }
+
+    if (!String(x.artist).trim() || !String(x.track).trim()) {
+      res.status(StatusCodes.OK).json({ lyrics: NO_LYRICS });
+      return;
+    }
+
+    const q = `${this.normalizeTrack(String(x.track), true)} ${x.artist}`;
 
     const { data } = await axios.get<GeniusLyricsResponse>(
       API_URL + SEARCH_ENDPOINT,
@@ -115,12 +144,19 @@ class LyricsController {
     );
 
     const hits = data?.response?.hits || [];
-    const url = this.findTrackMatch(hits, String(artist), String(track));
+    const url = this.findTrackMatch(hits, String(x.artist), String(x.track));
 
     let lyrics = await this.scrapeLyrics(url);
     if (url === null || lyrics === null) {
-      lyrics = 'No lyrics found for this song :(';
-    }
+      lyrics = NO_LYRICS;
+    } else if (lyrics) {
+      await this.repo.upsert({
+        albumId: x.albumId,
+        trackId: x.trackId,
+        content: lyrics,
+        url,
+      });
+    } 
 
     res.status(StatusCodes.OK).json({ lyrics });
   };

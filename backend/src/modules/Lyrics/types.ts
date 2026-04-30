@@ -1,3 +1,5 @@
+export * from '../../../../shared/types/lyrics';
+
 type GeniusLyricsResponse = {
   response: {
     hits: {

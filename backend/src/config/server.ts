@@ -15,6 +15,7 @@ import UserRepository from '../modules/User/UserRepository';
 import UserController from '../modules/User/UserController';
 import Email from '../shared/email/Email';
 import Scheduler from '../shared/utils/Scheduler';
+import LyricsRepository from '../modules/Lyrics/LyricsRepository';
 import LyricsController from '../modules/Lyrics/LyricsController';
 
 const { DATABASE_URL, PORT = 3001 } = process.env;
@@ -31,13 +32,13 @@ function main() {
   const userRepo = new UserRepository(prisma);
   const albumRepo = new AlbumRepository(prisma);
   const libraryRepo = new LibraryRepository(prisma);
+  const lyricsRepo = new LyricsRepository(prisma);
 
   const auth = new AuthController(prisma, authRepo, authMiddleware, email);
   const user = new UserController(userRepo, libraryRepo);
   const album = new AlbumController(albumRepo);
   const library = new LibraryController(prisma, libraryRepo, albumRepo);
-
-  const lyrics = new LyricsController();
+  const lyrics = new LyricsController(lyricsRepo);
 
   const scheduler = new Scheduler(prisma);
 
