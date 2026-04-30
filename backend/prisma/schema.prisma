@@ -75,12 +75,12 @@ model Library {
 }
 
 model Lyrics {
-  albumId Int
-  trackId Int
-  content String
-  url String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  albumId   Int
+  trackId   BigInt
+  content   String
+  url       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@id(name: "lyricsId", fields: [albumId, trackId])
 }
