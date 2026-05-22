@@ -57,7 +57,7 @@ class LibraryRepository {
         { albumIsFavorite: params.order },
         ...getMultiOrderBy(params.sortBy),
       ];
-    } else if (params.sortBy === 'originalYear') {
+    } else if (params.sortBy === 'releaseYear') {
       orderBy = [
         { album: { originalYear: params.order } },
         ...getMultiOrderBy(params.sortBy),

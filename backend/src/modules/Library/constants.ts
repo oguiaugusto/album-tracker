@@ -2,7 +2,7 @@ export const SORT_FIELDS = [
   'artist',
   'title',
   'genre',
-  'originalYear',
+  'releaseYear',
   'albumRating',
   'updatedAt',
 ] as const;
