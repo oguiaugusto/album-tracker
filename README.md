@@ -1,6 +1,6 @@
-# AlbumTracker
+# Album Tracker
 
-AlbumTracker is a fullstack web application for tracking, rating, and reviewing albums. Users can build their personal music library, discover new releases through the Deezer API, rate tracks individually, mark albums as favourites, and access synced lyrics for songs.
+Album Tracker is a fullstack web application for tracking, rating, and reviewing albums. Users can build their personal music library, discover new releases through the Deezer API, rate tracks individually, mark albums as favourites, and access synced lyrics for songs.
 
 The project was built from scratch as both a personal tool for keeping track of music exploration and a way to deepen my experience with fullstack application architecture, authentication, API integration, and deployment.
 
