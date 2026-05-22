@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/config/server.ts",
     "build": "tsc",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "db:migrate-dev": "pnpm prisma migrate dev",
+    "db:generate": "pnpm prisma generate"
   },
   "keywords": [],
   "author": "oguiaugusto",
